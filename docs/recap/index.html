@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>絵本まとめの受け取り</title>
+<style>
+.saved-only:not(:has(li)){display:none}
+iframe{width:100%;height:600px;border:0;display:block}iframe[hidden]{display:none}
+main:has(iframe:not([hidden]))>h1,main:has(iframe:not([hidden]))>small:first-child{display:none}
+body:has(iframe:not([hidden])){margin:0 auto;padding:0 10px;max-width:920px}
+@media(min-width:640px){iframe{height:440px}}
+#status{text-wrap:balance;font-size:15px;text-align:center;margin:6px 0}
+body{font:17px/1.7 system-ui;color:#193833;background:#faf6ec;max-width:36rem;margin:6vh auto;padding:0 6vw}
+h1{font-size:1.65rem}small{letter-spacing:.1em;color:#526960}button,progress{width:100%;accent-color:#13644e}
+button{border:0;border-radius:1rem;background:#13644e;color:white;font:inherit;padding:.9em;font-weight:bold}
+button:disabled{opacity:.55}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:10px;margin-top:18px}
+img{width:100%;border-radius:3px}
+ul{list-style:none;padding:0}li{display:flex;align-items:center;border-bottom:1px solid #19383330}
+li button{background:transparent;color:#13644e;text-align:left;padding:12px 0;min-height:48px}
+li button:last-child{color:#a73325;width:4em;text-align:right;flex-shrink:0}
+h2{font-size:1.2rem;margin-bottom:4px}#notice{font-weight:bold}
+</style>
+<main>
+<small>絵本まとめ ／ 試験配布</small>
+<h1>絵本まとめを受け取る</h1>
+<iframe title="絵本まとめ" id="story" hidden></iframe>
+<p id="status" role="status">準備しています…</p>
+<video hidden muted playsinline style="width:100%;max-height:42vh"></video>
+<button id="receive" disabled>iPadを選んで受け取る</button>
+<progress hidden aria-label="受信の進み具合"></progress>
+<div id="storage">
+<small id="offline" role="status"></small>
+<h2>保存した記録</h2>
+<small>この端末のChromeだけに保存します。記録が消えることがあります。残したいときは最後のページでPDFを保存してください。</small>
+<p id="notice" role="status"></p>
+<ul id="records"></ul>
+<h2 id="selected" aria-live="polite"></h2>
+<section aria-label="受け取った絵本"></section>
+</div>
+</main>
+<script type="module" src="./receive.js"></script>
+</html>
