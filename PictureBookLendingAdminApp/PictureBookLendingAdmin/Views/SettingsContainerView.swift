@@ -21,6 +21,7 @@ struct SettingsContainerView: View {
     @Environment(\.requestReview) private var requestReview
     @State private var coverRecognition = CoverRecognitionService.shared
 
+    @State private var showingRecap = false
     @State private var navigationPath = NavigationPath()
     @State private var isLoanSettingsSheetPresented = false
     @State private var isBookBulkRegistrationSheetPresented = false
@@ -134,6 +135,10 @@ struct SettingsContainerView: View {
             }
             .navigationTitle("設定")
             .toolbar {
+                #if os(iOS)
+                    Button("絵本まとめを受け取る", systemImage: "gift") { showingRecap = true }
+                        .disabled(isDataOperationRunning)
+                #endif
                 Button("閉じる", systemImage: "xmark", role: .closeIfAvailable) {
                     dismiss()
                 }
@@ -171,6 +176,9 @@ struct SettingsContainerView: View {
                     }
                 }
             }
+            #if os(iOS)
+                .sheet(isPresented: $showingRecap) { RecapReceiverScreen() }
+            #endif
             .sheet(isPresented: $isLoanSettingsSheetPresented) {
                 NavigationStack {
                     LoanSettingsContainerView()
@@ -429,6 +437,7 @@ struct SettingsContainerView: View {
             }
             if options.deleteUsers {
                 let userCount = try userModel.deleteAllUsers()
+                UserDefaults.standard.removeObject(forKey: AnnualRecap.preferenceKey)
                 let classGroupCount = try classGroupModel.deleteAllClassGroups()
                 deletedDetails.append("利用者データ(\(userCount)人)・クラス(\(classGroupCount)組)")
             }
@@ -622,6 +631,7 @@ struct SettingsContainerView: View {
                 // Reject malformed preparation before replacing any library records.
                 try await coverRecognition.validatePreparation(snapshot.coverSearchPreparation)
                 let summary = try backupModel.restore(from: snapshot)
+                UserDefaults.standard.removeObject(forKey: AnnualRecap.preferenceKey)
                 classGroupModel.refreshClassGroups()
                 userModel.refreshUsers()
                 bookModel.refreshBooks()

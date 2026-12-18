@@ -9,9 +9,13 @@ public struct FeedbackQRCodeView: View {
     @State private var qrCGImage: CGImage?
 
     let url: URL
+    let instruction: LocalizedStringKey
     let handoutURL: URL?
 
-    public init(url: URL, handoutURL: URL? = nil) {
+    public init(
+        url: URL, handoutURL: URL? = nil, instruction: LocalizedStringKey = "スマートフォンのカメラで読み取ってください"
+    ) {
+        self.instruction = instruction
         self.url = url
         self.handoutURL = handoutURL
     }
@@ -30,7 +34,7 @@ public struct FeedbackQRCodeView: View {
                 }
                 .frame(width: 280, height: 280)
 
-                Text("スマートフォンのカメラで読み取ってください")
+                Text(instruction).multilineTextAlignment(.center)
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -52,7 +56,7 @@ public struct FeedbackQRCodeView: View {
             }
             .padding()
         }
-        .task {
+        .task(id: url) {
             qrCGImage = Self.makeQRCode(from: url.absoluteString)
         }
     }

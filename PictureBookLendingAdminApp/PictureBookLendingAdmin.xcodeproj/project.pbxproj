@@ -7,6 +7,22 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B95000000000000000000004 = {isa = PBXBuildFile; fileRef = A44000000000000000000004; platformFilter = ios; };
+		B95000000000000000000003 = {isa = PBXBuildFile; fileRef = A44000000000000000000003; platformFilter = ios; };
+		B95000000000000000000002 = {isa = PBXBuildFile; fileRef = A44000000000000000000002; platformFilter = ios; };
+		B95000000000000000000001 = {isa = PBXBuildFile; fileRef = A44000000000000000000001; platformFilter = ios; };
+		B95000000000000000000000 = {isa = PBXBuildFile; fileRef = A44000000000000000000000; platformFilter = ios; };
+		A44000000000000000000012 = {isa = PBXBuildFile; fileRef = A44000000000000000000008; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A44000000000000000000011 = {isa = PBXBuildFile; fileRef = EF960A172E67C253006A557F; };
+		A44000000000000000000010 = {isa = PBXBuildFile; fileRef = B70A12340000123400000001; };
+		A4400000000000000000000F = {isa = PBXBuildFile; fileRef = B70A12340000123400000000; };
+		A4400000000000000000000E = {isa = PBXBuildFile; fileRef = A44000000000000000000004; };
+		A4400000000000000000000D = {isa = PBXBuildFile; fileRef = A44000000000000000000003; };
+		A4400000000000000000000C = {isa = PBXBuildFile; fileRef = A44000000000000000000002; };
+		A4400000000000000000000B = {isa = PBXBuildFile; fileRef = A44000000000000000000001; };
+		A4400000000000000000000A = {isa = PBXBuildFile; fileRef = A44000000000000000000000; };
+		B70A12340000123400000011 /* Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B70A12340000123400000001 /* Transfer.swift */; platformFilter = ios; };
+		B70A12340000123400000010 /* Radio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B70A12340000123400000000 /* Radio.swift */; platformFilter = ios; };
 		EF6543072E225FA400D9B543 /* PictureBookLendingModel in Frameworks */ = {isa = PBXBuildFile; productRef = EF6543062E225FA400D9B543 /* PictureBookLendingModel */; };
 		EF6543092E225FA800D9B543 /* PictureBookLendingModel in Frameworks */ = {isa = PBXBuildFile; productRef = EF6543082E225FA800D9B543 /* PictureBookLendingModel */; };
 		EF65430B2E225FB000D9B543 /* PictureBookLendingModel in Frameworks */ = {isa = PBXBuildFile; productRef = EF65430A2E225FB000D9B543 /* PictureBookLendingModel */; };
@@ -30,6 +46,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		A44000000000000000000018 = {isa = PBXContainerItemProxy; containerPortal = EFF77EE82DD66AAB009BD213; proxyType = 1; remoteGlobalIDString = A44000000000000000000019; remoteInfo = EhonRecapClip; };
 		EF9609632E6757CC006A557F /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = EFF77EE82DD66AAB009BD213 /* Project object */;
@@ -54,6 +71,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		A44000000000000000000017 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; files = (A44000000000000000000012, ); runOnlyForDeploymentPostprocessing = 0; dstPath = "$(CONTENTS_FOLDER_PATH)/AppClips"; dstSubfolderSpec = 16; name = "Embed App Clips"; };
 		EF9609662E6757CC006A557F /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -68,6 +86,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A44000000000000000000008 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EhonRecapClip.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A44000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = folder; name = Story; path = ../RecapTransferLab/Web/Story; sourceTree = SOURCE_ROOT; };
+		A44000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QRScanner.swift; path = ../RecapTransferLab/Sources/QRScanner.swift; sourceTree = SOURCE_ROOT; };
+		A44000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StoryView.swift; path = ../RecapTransferLab/Clip/StoryView.swift; sourceTree = SOURCE_ROOT; };
+		A44000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Archive.swift; path = ../RecapTransferLab/Clip/Archive.swift; sourceTree = SOURCE_ROOT; };
+		A44000000000000000000000 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Receiver.swift; path = ../RecapTransferLab/Clip/Receiver.swift; sourceTree = SOURCE_ROOT; };
+		B70A12340000123400000001 /* Transfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Transfer.swift; path = ../RecapTransferLab/Sources/Transfer.swift; sourceTree = SOURCE_ROOT; };
+		B70A12340000123400000000 /* Radio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Radio.swift; path = ../RecapTransferLab/Sources/Radio.swift; sourceTree = SOURCE_ROOT; };
 		EF5A12492E210087000E665F /* PictureBookLendingUI */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = PictureBookLendingUI; sourceTree = "<group>"; };
 		EF6543052E225CC700D9B543 /* PictureBookLendingModel */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = PictureBookLendingModel; sourceTree = "<group>"; };
 		EF6CC9272E21C2A10092EEDE /* PictureBookLendingInfrastructure */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = PictureBookLendingInfrastructure; sourceTree = "<group>"; };
@@ -124,6 +150,7 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		A44000000000000000000016 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;  };
 		EF96094D2E6757CB006A557F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -171,6 +198,7 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A44000000000000000000009 = {isa = PBXGroup; children = (A44000000000000000000000, A44000000000000000000001, A44000000000000000000002, A44000000000000000000003, A44000000000000000000004, ); name = EhonRecapClip; sourceTree = "<group>"; };
 		EFDF91532DF0A0D6007EB46B /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -183,6 +211,9 @@
 		EFF77EE72DD66AAB009BD213 = {
 			isa = PBXGroup;
 			children = (
+				B70A12340000123400000001 /* Transfer.swift */,
+				A44000000000000000000009,
+				B70A12340000123400000000 /* Radio.swift */,
 				EFF77EF22DD66AAB009BD213 /* PictureBookLendingAdmin */,
 				EFF77F032DD66AAD009BD213 /* PictureBookLendingAdminTests */,
 				EF9609552E6757CB006A557F /* PictureBookLendingAdminWidget */,
@@ -200,6 +231,7 @@
 		EFF77EF12DD66AAB009BD213 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				A44000000000000000000008,
 				EFF77EF02DD66AAB009BD213 /* PictureBookLendingAdmin.app */,
 				EFF77F002DD66AAD009BD213 /* PictureBookLendingAdminTests.xctest */,
 				EFF77F0A2DD66AAD009BD213 /* PictureBookLendingAdminUITests.xctest */,
@@ -211,6 +243,14 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		A44000000000000000000019 = {isa = PBXNativeTarget; buildConfigurationList = A4400000000000000000001B;
+			buildPhases = (A44000000000000000000014, A44000000000000000000016, A44000000000000000000015, );
+			buildRules = ();
+			dependencies = ();
+			name = EhonRecapClip;
+			productName = EhonRecapClip;
+			productReference = A44000000000000000000008;
+			productType = "com.apple.product-type.application.on-demand-install-capable"; };
 		EF96094F2E6757CB006A557F /* PictureBookLendingAdminWidgetExtension */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = EF9609692E6757CC006A557F /* Build configuration list for PBXNativeTarget "PictureBookLendingAdminWidgetExtension" */;
@@ -242,12 +282,14 @@
 				EFF77EED2DD66AAB009BD213 /* Frameworks */,
 				EFF77EEE2DD66AAB009BD213 /* Resources */,
 				EF9609662E6757CC006A557F /* Embed Foundation Extensions */,
+				A44000000000000000000017 /* Embed App Clips */,
 				FBC0000D2E90000100000004 /* Upload Crashlytics dSYM */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				EF9609642E6757CC006A557F /* PBXTargetDependency */,
+				A4400000000000000000001A,
 			);
 			fileSystemSynchronizedGroups = (
 				EFF77EF22DD66AAB009BD213 /* PictureBookLendingAdmin */,
@@ -360,6 +402,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				A44000000000000000000019 /* EhonRecapClip */,
 				EFF77EEF2DD66AAB009BD213 /* PictureBookLendingAdmin */,
 				EFF77EFF2DD66AAD009BD213 /* PictureBookLendingAdminTests */,
 				EFF77F092DD66AAD009BD213 /* PictureBookLendingAdminUITests */,
@@ -369,6 +412,7 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		A44000000000000000000015 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A4400000000000000000000E, A44000000000000000000011, ); runOnlyForDeploymentPostprocessing = 0;  };
 		EF96094E2E6757CB006A557F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -381,6 +425,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B95000000000000000000004,
 				EF960A182E67C253006A557F /* PictureBookApp.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -449,6 +494,7 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A44000000000000000000014 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A4400000000000000000000A, A4400000000000000000000B, A4400000000000000000000C, A4400000000000000000000D, A4400000000000000000000F, A44000000000000000000010, ); runOnlyForDeploymentPostprocessing = 0;  };
 		EF96094C2E6757CB006A557F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -460,6 +506,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B70A12340000123400000011 /* Transfer.swift in Sources */,
+				B95000000000000000000000,
+				B95000000000000000000001,
+				B95000000000000000000002,
+				B95000000000000000000003,
+
+				B70A12340000123400000010 /* Radio.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -480,6 +533,7 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		A4400000000000000000001A = {isa = PBXTargetDependency; platformFilter = ios; target = A44000000000000000000019; targetProxy = A44000000000000000000018; };
 		EF9609642E6757CC006A557F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = EF96094F2E6757CB006A557F /* PictureBookLendingAdminWidgetExtension */;
@@ -498,6 +552,50 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		A4400000000000000000001D = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = PictureBookApp;
+				CODE_SIGN_ENTITLEMENTS = ../RecapTransferLab/Clip/Distribution.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = J9ALTX5GVP;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ../RecapTransferLab/Clip/Distribution-Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "絵本まとめ";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = AmazingComingTommy.PictureBookLendingAdmin.Clip;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) RECAP_CLIP";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release; };
+		A4400000000000000000001C = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = PictureBookApp;
+				CODE_SIGN_ENTITLEMENTS = ../RecapTransferLab/Clip/Distribution.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = J9ALTX5GVP;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ../RecapTransferLab/Clip/Distribution-Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "絵本まとめ";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = AmazingComingTommy.PictureBookLendingAdmin.Clip;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) RECAP_CLIP";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug; };
 		EF9609672E6757CC006A557F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -515,7 +613,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = AmazingComingTommy.PictureBookLendingAdmin.PictureBookLendingAdminWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -545,7 +643,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = AmazingComingTommy.PictureBookLendingAdmin.PictureBookLendingAdminWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -562,7 +660,7 @@
 		EFF77F122DD66AAD009BD213 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 418;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -627,7 +725,7 @@
 		EFF77F132DD66AAD009BD213 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 418;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -701,7 +799,7 @@
 				INFOPLIST_FILE = PictureBookLendingAdmin/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "えほん台帳";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "絵本の表紙を撮影・検索するためにカメラを使用します。";
+				INFOPLIST_KEY_NSCameraUsageDescription = "絵本の表紙を撮影・検索したり、絵本まとめのQRコードを読み取ったりするために使用します。";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -716,7 +814,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = AmazingComingTommy.PictureBookLendingAdmin;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -750,7 +848,7 @@
 				INFOPLIST_FILE = PictureBookLendingAdmin/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "えほん台帳";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "絵本の表紙を撮影・検索するためにカメラを使用します。";
+				INFOPLIST_KEY_NSCameraUsageDescription = "絵本の表紙を撮影・検索したり、絵本まとめのQRコードを読み取ったりするために使用します。";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -765,7 +863,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = AmazingComingTommy.PictureBookLendingAdmin;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -790,7 +888,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = AmazingComingTommy.PictureBookLendingAdminTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -816,7 +914,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = AmazingComingTommy.PictureBookLendingAdminTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -839,7 +937,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = AmazingComingTommy.PictureBookLendingAdminUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -862,7 +960,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = AmazingComingTommy.PictureBookLendingAdminUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -879,6 +977,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A4400000000000000000001B = {isa = XCConfigurationList; buildConfigurations = (A4400000000000000000001C, A4400000000000000000001D, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		EF9609692E6757CC006A557F /* Build configuration list for PBXNativeTarget "PictureBookLendingAdminWidgetExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

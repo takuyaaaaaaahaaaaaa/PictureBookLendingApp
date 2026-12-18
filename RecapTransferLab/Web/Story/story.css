@@ -1,0 +1,199 @@
+body { margin:0; background:#faf6ec }
+
+#book-gift {  padding:8px; font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif; color-scheme:light }
+#book-gift * { box-sizing:border-box }
+#book-gift [hidden] { display:none!important }
+#book-gift article { width:100%;max-width:390px;margin:auto;position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;perspective:1300px;touch-action:pan-y;color:#493423;background:#fcf2dc;border-radius:5px 17px 17px 5px;box-shadow:0 10px 26px #33180426,0 3px #b69663;--height:clamp(477px,137cqw,540px) }
+#book-gift section { text-align:center;height:var(--height);padding:28px 20px 8px;position:relative;background:linear-gradient(90deg,#9d754534,transparent 5%,transparent 98%,#d9c6a5),radial-gradient(ellipse at top,#fffdf2,#faedd2); }
+#book-gift h2,#book-gift p { margin:0;line-height:1.55 }
+#book-gift h2 { font:700 clamp(20px,6.6cqw,26px)/1.45 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.04em }
+#book-gift .year { font:italic 21px Baskerville,Georgia,serif;letter-spacing:.14em;margin-bottom:8px;color:#9b6027 }
+#book-gift .front,#book-gift .last { position:absolute;inset:0 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;transform-origin:left;backface-visibility:hidden;transition:transform .56s cubic-bezier(.35,.05,.25,1),visibility .56s }
+#book-gift .front { background:linear-gradient(90deg,#0003,transparent 3%,#fff1 4%,#0002 5%,transparent 8%),radial-gradient(ellipse at 58% 46%,#315951,#163c36 78%);color:#ffedc3;gap:10px;padding:28px 14px }
+#book-gift .front:before { content:"";position:absolute;inset:13px 13px 13px 8%;border:3px double #dcb979aa;border-radius:2px 9px 9px 2px;pointer-events:none }
+#book-gift .front .year { color:#f2cf88;margin:0 }
+#book-gift .front h2 { font-size:clamp(42px,14cqw,52px);letter-spacing:.12em;text-indent:.12em;line-height:1.16;text-shadow:0 2px #0d2c24 }
+#book-gift .front h2 span { display:block;font-size:.69em;letter-spacing:.16em;margin-top:.13em }
+#book-gift .front h2 rt { font-size:.30em;letter-spacing:.14em }
+#book-gift .front p { font-size:14px;letter-spacing:.06em }
+#book-gift .forname,#book-gift .recipient { max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis }
+#book-gift .plaque:has(.recipient:not(:empty)) { gap:2px }
+#book-gift .plaque:has(.recipient:not(:empty)) .emblem { width:28% }
+#book-gift .forname:empty { display:none }
+#book-gift article:not([data-step="0"]) .front { transform:rotateY(-112deg);visibility:hidden;pointer-events:none }
+#book-gift .fan { width:100%;height:49cqw;position:relative;margin:6px 0 8px }
+#book-gift .jacket { border-radius:3% 5% 5% 3%;box-shadow:0 3px 5px #41241555,inset 2px 0 2px #43251348,inset 4px 0 1px #fffaeb42;aspect-ratio:112/164;position:absolute; }
+#book-gift .fan .jacket { width:30cqw;top:4%;left:calc(50% - 15cqw);transform-origin:50% 94%;box-shadow:0 6px 18px #051e1d80,0 2px #fff0c7 }
+#book-gift .fan .jacket:first-child { z-index:1 }
+#book-gift .fan .jacket:only-child { width:35cqw;left:calc(50% - 17.5cqw);top:-2% }
+#book-gift .fan .jacket:first-child:nth-last-child(2) { transform:translateX(-48%) rotate(-8deg) }
+#book-gift .fan .jacket:nth-child(2):last-child { transform:translateX(48%) rotate(8deg) }
+#book-gift .fan .jacket:nth-child(2):not(:last-child) { transform:translateX(-47%) rotate(-17deg) }
+#book-gift .fan .jacket:nth-child(3) { transform:translateX(47%) rotate(17deg) }
+#book-gift .paper { display:flex;flex-direction:column;padding-block:30px 16px }
+#book-gift .paper h2 { margin-bottom:auto }
+#book-gift .stage { position:relative;height:min(84cqw,calc(var(--height) - 178px));margin:15px 0;overflow:hidden;scrollbar-width:none;overscroll-behavior:contain }
+#book-gift .shelf-frame { position:relative }
+#book-gift [data-step="1"] .stage { overflow-y:auto;touch-action:pan-y;cursor:grab }
+#book-gift .stage::-webkit-scrollbar { display:none }
+#book-gift .stage.dragging { cursor:grabbing }
+#book-gift .scroll-track { display:none;position:absolute;right:-10px;inset-block:0;width:4px;background:#71512b22;border-radius:5px;pointer-events:none }
+#book-gift [data-step="1"] .scroll-track { display:block }
+#book-gift .scroll-track div { position:absolute;width:100%;background:#926635;border-radius:5px }
+#book-gift .books { display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:calc(100% / 3);height:100%;justify-items:center }
+#book-gift .books .jacket { position:relative;height:calc(100% - 13px);align-self:start;top:3px }
+#book-gift .books .picked { z-index:3;transform:translate(var(--dx),var(--dy)) scale(var(--zoom));transition:transform .52s cubic-bezier(.2,.72,.19,1);box-shadow:0 10px 16px #4f2a154f }
+#book-gift .focused .jacket:not(.picked),#book-gift .focused .shelves { opacity:.24;filter:blur(1px) }
+#book-gift .shelves { position:absolute;inset:0;pointer-events:none }
+#book-gift .rail { position:absolute;left:0;width:100%;height:6px;border-radius:2px;background:linear-gradient(#efca85,#b78149 38%,#955926);box-shadow:0 3px 4px #71432233 }
+#book-gift .jacket sup { position:absolute;right:-3px;top:-4px;border-radius:18px;background:#fff1c5;color:#503515;font-size:16px;font-weight:bold;padding:4px 8px;box-shadow:0 2px 4px #37210140 }
+#book-gift .crackers { position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4 }
+#book-gift .crackers i { position:absolute;top:57%;width:6px;height:10px;border-radius:1px; }
+#book-gift .last canvas { position:absolute;inset:0;width:100%;height:100%;pointer-events:none }
+#book-gift .caption { margin-top:auto;min-height:42px;font-size:clamp(14px,4.3cqw,17px);line-height:1.85 }
+#book-gift button { border:0;background:transparent;font-family:inherit;font-size:14px;min-height:44px;color:inherit;padding:0 10px;touch-action:manipulation }
+#book-gift article { user-select:none; -webkit-user-select:none; --height:clamp(485px,138cqw,540px) }
+#book-gift footer { height:40px;text-align:center;font-size:12px;line-height:36px;letter-spacing:.12em;color:#705738 }
+#book-gift [data-step="0"] footer { background:#163c36;color:#f8e2b0 }
+#book-gift rt { font:500 .5em/1.1 "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;letter-spacing:.04em }
+#book-gift .caption strong { font:700 1.72em/1 Baskerville,Georgia,serif;margin:0 .13em;color:#633c18 }
+#book-gift .memories { position:absolute;inset:0 0 auto }
+#book-gift .moments { display:grid;grid-template-rows:repeat(3,1fr);height:calc(100% - 80px);margin-top:12px }
+#book-gift .moment { display:grid;grid-template-columns:34% 1fr;align-items:center;text-align:left;gap:4%;animation:recall .38s ease-out both }
+#book-gift .moment+.moment { border-top:1px solid #b187484d;animation-delay:.12s }
+#book-gift .moment:last-child { animation-delay:.24s }
+#book-gift .moment strong { font:600 5cqw "Hiragino Mincho ProN",serif;color:#235246 }
+#book-gift .moment b { font:700 9cqw/1 Baskerville,Georgia,serif;margin-right:2px }
+#book-gift .moment p { font-size:clamp(12px,3.85cqw,15px);line-height:1.8;margin-top:5px }
+#book-gift .souvenir { position:relative;display:grid;place-items:center }
+#book-gift .souvenir .jacket { position:relative;width:17cqw;transform:rotate(-6deg);grid-area:1/1 }
+#book-gift .moment:last-child .jacket { transform:rotate(5deg) }
+#book-gift .moment:nth-child(2) .jacket { width:14cqw;transform:translateX(-35%) rotate(-15deg) }
+#book-gift .moment:nth-child(2) .jacket:nth-child(2) { transform:translateX(35%) rotate(15deg) }
+#book-gift .moment:nth-child(2) .jacket:last-child { transform:translateY(5%) }
+@keyframes recall { from { opacity:0;transform:translateX(12px) } }
+#book-gift .last { gap:11px;padding:12px 8px 4px }
+#book-gift .last>h2 { font-size:clamp(18px,5.3cqw,21px) }
+#book-gift .plaque { position:relative;width:60%;aspect-ratio:.79;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#62411d;background:repeating-linear-gradient(1deg,#fff2 0 1px,#6a481408 1px 2px),linear-gradient(125deg,#d2a45f,#f9e5b4 28%,#e1bd7d 65%,#f7e4bb);border:1px solid #b68747;border-radius:9px;box-shadow:inset 1px 1px 1px #fff8db,inset -1px -1px 2px #8a5c29,0 4px #8e5e31,0 16px 24px -7px #572a1166;animation:present .68s ease-out both }
+#book-gift .plaque:after { content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 32%,#fff9e285 46%,#fff9e229 52%,transparent 65%);animation:shine 1s .42s both }
+#book-gift .emblem { width:52%;aspect-ratio:1.35;display:flex;align-items:center;margin:0 auto 10%;filter:drop-shadow(0 2px 1px #704b21aa) }
+#book-gift .emblem i { width:50%;height:86%;background:linear-gradient(128deg,#b1884c,#fff6d4 40%,#d2aa60 76%,#9d6a30);border:1px solid #946029;border-radius:10% 40% 5% 5%;transform:skewY(10deg);box-shadow:inset 0 0 0 2px #fff3c0,0 3px #8f642f,0 4px #fff1c3 }
+#book-gift .emblem i+i { transform:scaleX(-1) skewY(10deg);background:linear-gradient(44deg,#b1884c,#fff6d4 60%,#d2aa60) }
+#book-gift .plaque { width:clamp(207px,65cqw,247px);aspect-ratio:.76;gap:5px;container-type:inline-size;border-radius:6px;box-shadow:inset 0 0 0 3px #fae6ac,inset 0 0 0 5px #ac7d38,0 5px #855627,0 18px 26px -10px #4b260b7a }
+#book-gift .plaque .emblem { width:34%;margin:0 auto 3% }
+#book-gift .plaque p,#book-gift .plaque h2,#book-gift .recipient { margin:0;font:600 6.3cqw/1.45 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.04em }
+#book-gift .plaque .engraving { font:600 8cqw Baskerville,Georgia,serif;letter-spacing:.04em }
+#book-gift .plaque .recipient:empty { display:none }
+#book-gift .plaque b { color:#563613;font:700 15.5cqw/1 Baskerville,Georgia,serif;margin-right:.12em }
+#book-gift .ornament { margin:1% 0 0 }
+#book-gift .save,#book-gift .close-proof { background:#173e36;color:#fff4d9;border-radius:24px;padding:0 24px;z-index:1 }
+#book-gift .proof { max-width:520px;margin:auto;text-align:center;container-type:inline-size }
+#book-gift .certificate { aspect-ratio:210/297;background:#fdf9ee;color:#173c34;padding:5cqw;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;border:1.5cqw solid #173c34;outline:.32cqw solid #bc934b;outline-offset:-3.1cqw;print-color-adjust:exact;-webkit-print-color-adjust:exact }
+#book-gift .award { width:100%;display:flex;justify-content:center;align-items:center;position:relative }
+#book-gift .award:before,#book-gift .award:after { content:"✦";font:4cqw Georgia;color:#ad813b;flex:1;background:linear-gradient(#b99753,#b99753) center/75% 1px no-repeat }
+#book-gift .award .plaque { width:65%;animation:none;gap:.65cqw;box-shadow:inset 0 0 0 .5cqw #fae6ac,inset 0 0 0 .75cqw #ac7d38,0 .7cqw #855627 }
+#book-gift .award .plaque:after { display:none }
+#book-gift .collection { display:grid;grid-template-columns:repeat(5,1fr);gap:2.4cqw 2cqw;width:88% }
+#book-gift .collection .jacket { position:relative;width:100%;direction:ltr;box-shadow:none }
+#book-gift .collection sup { font-size:2.1cqw;padding:.4cqw .8cqw;right:-1.1cqw;top:-.7cqw }
+#book-gift .wish { margin:0;font:600 2.65cqw/1.6 "Hiragino Mincho ProN",serif;text-align:center }
+@media screen and (min-width:600px) {
+  #book-gift article,#book-gift .options { max-width:900px }
+  #book-gift article { --height:clamp(274px,43cqw,380px) }
+  #book-gift footer { height:32px;line-height:30px }
+  #book-gift .paper,#book-gift .front,#book-gift .last {
+    display:grid;grid-template-columns:42% 55%;column-gap:3%;row-gap:12px;
+    align-content:center;justify-items:center;padding:12px 4%;
+  }
+  #book-gift .paper { grid-template-rows:1fr auto 1fr;align-items:center }
+  #book-gift .paper .year,#book-gift .paper h2,#book-gift .caption { margin:0;min-height:0 }
+  #book-gift .paper .year { align-self:end;margin-bottom:8px }
+  #book-gift .paper .caption { align-self:start;margin-top:8px }
+  #book-gift .paper h2 { font-size:clamp(19px,3.1cqw,27px) }
+  #book-gift .caption { font-size:clamp(13px,1.9cqw,17px);max-width:100%;text-wrap:balance }
+  #book-gift .shelf-frame { grid-area:1/2/4/3;width:100%;align-self:center }
+  #book-gift .stage { height:min(calc(var(--height) - 30px),46cqw);margin:0 }
+  #book-gift .crackers { left:44% }
+  #book-gift .front:before { inset:10px 12px 10px 6% }
+  #book-gift .front { padding:18px 5% 18px 9%;grid-template-columns:46% 51%;row-gap:8px }
+  #book-gift .front .fan { grid-area:1/2/5/3;height:min(29cqw,calc(var(--height) - 60px));margin:0 }
+  #book-gift .front .fan .jacket { width:min(18cqw,calc((var(--height) - 60px)*.61));left:50%;translate:-50% 0 }
+  #book-gift .front h2 { font-size:clamp(35px,5.8cqw,51px) }
+  #book-gift .front p { font-size:clamp(12px,1.85cqw,16px) }
+  #book-gift .front .forname:empty { display:block;height:0 }
+  #book-gift .memories { padding:10px 3%;display:grid;place-items:center;grid-template-rows:auto auto 1fr }
+  #book-gift .memories .year { margin:0;font-size:16px }
+  #book-gift .memories h2 { font-size:clamp(18px,2.7cqw,24px) }
+  #book-gift .moments { grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;width:100%;height:auto;margin:4px 0 0 }
+  #book-gift .moment { display:flex;flex-direction:column;text-align:center;gap:8px }
+  #book-gift .moment+.moment { border:0;border-left:1px solid #b187484d }
+  #book-gift .moment strong { font-size:16px }
+  #book-gift .moment b { font-size:25px }
+  #book-gift .moment p { font-size:clamp(11px,1.7cqw,15px);line-height:1.55;margin-top:3px }
+  #book-gift .moment .souvenir .jacket { width:clamp(34px,calc((var(--height) - 172px)*.52),75px) }
+  #book-gift .last { grid-template-columns:48% 49%;grid-template-rows:auto auto }
+  #book-gift .last .plaque { grid-area:1/1/3/2;width:min(240px,calc((var(--height) - 34px)*.76));gap:2px }
+  #book-gift .last>h2 { align-self:end }
+  #book-gift .last .keepsake { align-self:start }
+}
+#book-gift .keepsake { display:grid;justify-items:center;gap:10px;z-index:1 }
+#book-gift .save-note { position:relative;padding:8px 14px;background:#fffaf0;border:1px solid #dcc89e;
+  border-radius:14px;color:#59452e;font:500 clamp(12px,3.55cqw,13px)/1.7 "Hiragino Sans","Yu Gothic",sans-serif;
+  animation:gift-note-in .45s ease-out 1.8s backwards }
+#book-gift .save-note:before { content:"";position:absolute;top:-5px;left:50%;width:8px;height:8px;
+  background:inherit;border-left:inherit;border-top:inherit;transform:translateX(-50%) rotate(45deg) }
+@keyframes gift-note-in { from { opacity:0 } to { opacity:1 } }
+@page { size:A4 portrait; margin:10mm }
+@media print {
+  html,body { margin:0!important;padding:0!important }
+  #book-gift { padding:0;background:white;color-scheme:light }
+  #book-gift article,#book-gift .options,#book-gift .close-proof { display:none!important }
+  #book-gift .proof,#book-gift .proof[hidden] { display:block!important;width:190mm;max-width:none }
+  #book-gift .certificate { height:275mm;aspect-ratio:auto;break-inside:avoid;break-after:page }
+}
+@keyframes present { from { opacity:0;transform:perspective(600px) rotateX(24deg) scale(.82) } }
+@keyframes shine { from { transform:translateX(-110%) } to { transform:translateX(110%) } }
+@media(prefers-reduced-motion:reduce) { #book-gift *,#book-gift *:after { transition:none!important;animation:none!important } }
+#book-gift .jacket { box-shadow:none }
+#book-gift .jacket img { width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 3px 3px #23160e42) }
+#book-gift .collection .jacket { overflow:visible }
+#book-gift .fan .jacket { box-shadow:none;animation:unfold .7s cubic-bezier(.22,.65,.19,1) both }
+#book-gift .fan .jacket:nth-child(2) { animation-delay:.12s }
+#book-gift .fan .jacket:nth-child(3) { animation-delay:.22s }
+@keyframes unfold { from { opacity:0; scale:.78; rotate:0deg; transform:translateX(0) rotate(0) } }
+#book-gift .books .jacket { max-width:94%; width:auto }
+#book-gift .books .jacket img { object-position:center bottom }
+#book-gift .stage.few img,#book-gift .books .picked img { object-position:center }
+#book-gift .books .picked { box-shadow:none }
+#book-gift .focused { overflow:hidden }
+#book-gift .books .jacket.pending { visibility:hidden }
+#book-gift .stage.few .books { grid-template-columns:repeat(var(--count),1fr);grid-auto-rows:100%;align-items:center }
+#book-gift .stage.few .jacket { align-self:center;height:auto;width:90%;max-height:91%;top:0 }
+#book-gift .stage.few .rail { display:none }
+#book-gift .moment p { overflow-wrap:anywhere }
+#book-gift article:not([data-step="0"]) .fan .jacket { animation:none }
+#book-gift .books .jacket.picked { transform-origin:center }
+#book-gift .books .jacket:not(.picked) { transition:opacity .3s }
+#book-gift .save { cursor:pointer }
+@media print {
+  body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  #book-gift .certificate:last-child { break-after:auto }
+}
+#waiting { margin:8px auto;max-width:390px;height:clamp(525px,calc(138vw + 16px),580px);
+  display:grid;justify-items:center;align-content:center;gap:26px;background:radial-gradient(ellipse at 50% 40%,#315951,#163c36 75%);
+  border-radius:5px 17px 17px 5px;color:#ffe6ad;font:600 19px "Hiragino Mincho ProN",serif;letter-spacing:.12em }
+#waiting[hidden] { display:none }
+#waiting p { margin:0;font-size:clamp(14px,5vw,19px) }
+#waiting span { font-size:7px;animation:glow 1.45s ease-in-out infinite alternate }
+.little-book { display:grid;place-items:center;width:104px;height:142px;border:3px double #ebc77f;
+  border-left:8px double #cda359;border-radius:4px 12px 12px 4px;font-size:39px;
+  box-shadow:0 4px #f8dfad,0 7px #a47c46,0 18px 24px #001d1c70;animation:glow 1.45s ease-in-out infinite alternate }
+@keyframes glow { from { opacity:.68;transform:scale(.96) } to { opacity:1;transform:scale(1.03) } }
+@media(min-width:600px) { #waiting { max-width:900px;height:clamp(306px,calc(43vw + 24px),412px) } }
+@media(prefers-reduced-motion:reduce) { #waiting * { animation:none } }
+
+
+#book-gift .preparing { position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:18px }
+#book-gift .preparing .little-book { width:68px;height:92px;background:#204c43;color:#ffe6ad;font-size:24px }
+#book-gift .preparing progress { width:60%;height:8px;accent-color:#24574b }
+#book-gift .shelf-frame:has(.preparing:not([hidden])) :is(.stage,.scroll-track) { visibility:hidden!important }

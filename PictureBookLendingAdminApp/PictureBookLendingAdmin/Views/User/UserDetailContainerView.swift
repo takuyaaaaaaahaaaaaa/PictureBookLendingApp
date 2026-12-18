@@ -15,6 +15,8 @@ struct UserDetailContainerView: View {
     @Environment(ClassGroupModel.self) private var classGroupModel
 
     /// 利用者
+    @AppStorage(AnnualRecap.preferenceKey) private var recapEnabled = false
+    @State private var recapChild: User?
     @State private var user: User
     /// 貸出数
     @State private var activeLoansCount = 0
@@ -44,8 +46,20 @@ struct UserDetailContainerView: View {
         .navigationTitle(user.name)
         #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
+            .sheet(item: $recapChild) { child in
+                RecapSharingView(child: child) { recapChild = nil }
+            }
         #endif
         .toolbar {
+            #if os(iOS)
+                if user.userType == .child && AnnualRecap.isAvailable(enabled: recapEnabled) {
+                    ToolbarItem(placement: .secondaryAction) {
+                        Button("絵本まとめを再発行", systemImage: "gift") {
+                            recapChild = userModel.findUserById(user.id)
+                        }
+                    }
+                }
+            #endif
             ToolbarItem(placement: .primaryAction) {
                 Button("保存", systemImage: "checkmark", role: .confirmIfAvailable) {
                     saveUserChanges(user)

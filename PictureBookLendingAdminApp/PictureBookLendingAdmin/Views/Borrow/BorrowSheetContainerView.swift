@@ -33,6 +33,8 @@ struct BorrowSheetContainerView: View {
     /// 利用者選択画面で組チップにより絞り込み中の組ID（nilなら全組）
     @State private var selectedClassGroupId: UUID?
     @State private var alertState = AlertState()
+    @AppStorage(AnnualRecap.preferenceKey) private var recapEnabled = false
+    @State private var recapChild: User?
     @State private var successFeedback = SuccessFeedback()
     /// 貸出が節目（同じ図書の繰り返し・連続週・種類数）に達したときの紙吹雪お祝いカード状態
     @State private var celebrationFeedback = CelebrationFeedback()
@@ -102,67 +104,75 @@ struct BorrowSheetContainerView: View {
         case abandoned
     }
 
-    var body: some View {
+    @ViewBuilder
+    private var content: some View {
+        #if os(iOS)
+            if let recapChild, !isPopPendingAfterLend {
+                RecapSharingView(child: recapChild, close: onLendCompleted)
+            } else {
+                lending
+            }
+        #else
+            lending
+        #endif
+    }
+
+    private var lending: some View {
         NavigationStack(path: $sheetPath) {
             borrowerPickScreen(for: context)
                 .navigationDestination(for: BorrowConfirmRoute.self) { route in
                     slotConfirmScreen(for: route)
                 }
         }
-        .alert(alertState.title, isPresented: $alertState.isPresented) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(alertState.message)
-        }
-        .successFeedback($successFeedback, displayDuration: Self.lendFeedbackDuration)
-        // 貸出が節目に達したときは✓カードの代わりに紙吹雪でお祝いする
-        // （自動終了・タップスキップ付き。DESIGN_PRINCIPLES「節目のお祝い」）
-        .celebrationFeedback($celebrationFeedback)
-        // 枠確認画面での返却（本の入れ替え）に対するUndoカード。
-        // 取り消してもその場に留まり、枠に本が戻るのを見せる
-        .undoFeedback($undoFeedback, onUndo: handleUndoReturn)
-        .onChange(of: successFeedback.isPresented) { wasPresented, isPresented in
-            // ✓カードがタイムアウトで消えたらシートを閉じる
-            if wasPresented && !isPresented && isPopPendingAfterLend {
-                isPopPendingAfterLend = false
-                // 貸出完了→次の貸出のために親へ通知（絞り込み解除・先頭スクロールは親側の状態）
-                onLendCompleted()
+    }
+
+    var body: some View {
+        content
+            .alert(alertState.title, isPresented: $alertState.isPresented) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(alertState.message)
             }
-        }
-        .onChange(of: celebrationFeedback.isPresented) { wasPresented, isPresented in
-            // お祝いが終わったら（自動終了・タップスキップとも）✓カードと同じ作法でシートを閉じる
-            if wasPresented && !isPresented && isPopPendingAfterLend {
-                isPopPendingAfterLend = false
-                onLendCompleted()
+            .successFeedback($successFeedback, displayDuration: Self.lendFeedbackDuration)
+            // 貸出が節目に達したときは✓カードの代わりに紙吹雪でお祝いする
+            // （自動終了・タップスキップ付き。DESIGN_PRINCIPLES「節目のお祝い」）
+            .celebrationFeedback($celebrationFeedback)
+            // 枠確認画面での返却（本の入れ替え）に対するUndoカード。
+            // 取り消してもその場に留まり、枠に本が戻るのを見せる
+            .undoFeedback($undoFeedback, onUndo: handleUndoReturn)
+            .onChange(of: successFeedback.isPresented) {
+                if !successFeedback.isPresented { feedbackEnded() }
             }
-        }
-        .onChange(of: scenePhase) { _, newPhase in
-            // バックグラウンドに居た時間は貸出の所要時間として意味を持たないため計測を捨てる
-            // （docs/ANALYTICS_DESIGN.md §4）。
-            // `.inactive`（コントロールセンターの引き下げ・通知バナー等の一過性の遷移）では捨てない：
-            // 計測は復帰できないため、アプリを離れていない遷移で無効化すると所要時間を取りこぼす
-            if newPhase == .background {
-                stopwatch.invalidate()
+            .onChange(of: celebrationFeedback.isPresented) {
+                if !celebrationFeedback.isPresented { feedbackEnded() }
             }
-        }
-        // 誤スワイプで貸出タスクが途中で消えないようにする（閉じるのは✕ボタンから。
-        // 絵本管理の貸出フォームと同じ作法）。
-        // ただし「貸出中です」の案内だけの画面は入力途中のタスクがなく、
-        // すぐ閉じてよい画面なのでスワイプでの閉じるを許可する
-        .interactiveDismissDisabled(!context.isAlreadyLent)
-        // 表紙の拡大表示（枠確認画面の表紙タップで開く）。
-        // 文字が見えづらい利用者向けに画面いっぱいのフルスクリーンで見せる。
-        // 拡大中もシート側の無操作15秒の置き去り復帰は生きており、
-        // 拡大したまま立ち去っても家庭の枠画面は残らない
-        #if os(iOS)
-            .fullScreenCover(isPresented: $isCoverZoomPresented) {
-                coverZoomScreen
+            .onChange(of: scenePhase) { _, newPhase in
+                // バックグラウンドに居た時間は貸出の所要時間として意味を持たないため計測を捨てる
+                // （docs/ANALYTICS_DESIGN.md §4）。
+                // `.inactive`（コントロールセンターの引き下げ・通知バナー等の一過性の遷移）では捨てない：
+                // 計測は復帰できないため、アプリを離れていない遷移で無効化すると所要時間を取りこぼす
+                if newPhase == .background {
+                    stopwatch.invalidate()
+                }
             }
-        #else
-            .sheet(isPresented: $isCoverZoomPresented) {
-                coverZoomScreen
-            }
-        #endif
+            // 誤スワイプで貸出タスクが途中で消えないようにする（閉じるのは✕ボタンから。
+            // 絵本管理の貸出フォームと同じ作法）。
+            // ただし「貸出中です」の案内だけの画面は入力途中のタスクがなく、
+            // すぐ閉じてよい画面なのでスワイプでの閉じるを許可する
+            .interactiveDismissDisabled(!context.isAlreadyLent)
+            // 表紙の拡大表示（枠確認画面の表紙タップで開く）。
+            // 文字が見えづらい利用者向けに画面いっぱいのフルスクリーンで見せる。
+            // 拡大中もシート側の無操作15秒の置き去り復帰は生きており、
+            // 拡大したまま立ち去っても家庭の枠画面は残らない
+            #if os(iOS)
+                .fullScreenCover(isPresented: $isCoverZoomPresented) {
+                    coverZoomScreen
+                }
+            #else
+                .sheet(isPresented: $isCoverZoomPresented) {
+                    coverZoomScreen
+                }
+            #endif
     }
 
     // MARK: - Private Views
@@ -450,6 +460,15 @@ struct BorrowSheetContainerView: View {
         }
     }
 
+    private func feedbackEnded() {
+        guard isPopPendingAfterLend else { return }
+        isPopPendingAfterLend = false
+        #if os(iOS)
+            if recapChild != nil && AnnualRecap.isAvailable(enabled: recapEnabled) { return }
+        #endif
+        onLendCompleted()
+    }
+
     /// 貸出の実行（枠選択のタップで確定・✓カードまたは節目のお祝いで完了を伝える）
     ///
     /// - Parameters:
@@ -482,6 +501,13 @@ struct BorrowSheetContainerView: View {
                     findMethod: context.findMethod
                 )
             )
+            #if os(iOS)
+                recapChild =
+                    AnnualRecap.isAvailable(enabled: recapEnabled)
+                    ? userModel.getFamilyMembers(of: slotUserId).first(where: {
+                        $0.userType == .child
+                    }) : nil
+            #endif
             sheetOutcome = .completed
             isPopPendingAfterLend = true
             idleTicket += 1

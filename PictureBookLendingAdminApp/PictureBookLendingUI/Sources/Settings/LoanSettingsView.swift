@@ -7,21 +7,31 @@ import SwiftUI
 public struct LoanSettingsView: View {
     @Binding var loanPeriodDays: Int
     @Binding var maxBooksPerUser: Int
+    @Binding var annualRecap: Bool
     let onReset: () -> Void
 
     public init(
         loanPeriodDays: Binding<Int>,
         maxBooksPerUser: Binding<Int>,
+        annualRecap: Binding<Bool>,
         onReset: @escaping () -> Void
     ) {
         self._loanPeriodDays = loanPeriodDays
         self._maxBooksPerUser = maxBooksPerUser
+        self._annualRecap = annualRecap
         self.onReset = onReset
     }
 
     public var body: some View {
         VStack(spacing: 20) {
             Form {
+                #if os(iOS)
+                    Section {
+                        Toggle("絵本まとめを配布する", isOn: $annualRecap)
+                    } footer: {
+                        Text("12月中、貸出完了後と園児の詳細画面から配布できます。年間100種類までの貸出記録が対象です。この端末だけに適用されます。")
+                    }
+                #endif
                 Section("貸出期間設定") {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
@@ -92,6 +102,7 @@ public struct LoanSettingsView: View {
         LoanSettingsView(
             loanPeriodDays: .constant(14),
             maxBooksPerUser: .constant(1),
+            annualRecap: .constant(false),
             onReset: {}
         )
     }
