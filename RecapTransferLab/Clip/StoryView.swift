@@ -6,6 +6,8 @@ struct StoryView: UIViewRepresentable {
     let batches: [BookBatch]
     var started: ContinuousClock.Instant? = nil
 
+    var onCover: (() -> Void)? = nil
+
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -23,6 +25,7 @@ struct StoryView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: WKWebView, context: Context) {
+        context.coordinator.onCover = onCover
         context.coordinator.batches = batches
         context.coordinator.started = started
         context.coordinator.flush(view)
@@ -31,6 +34,7 @@ struct StoryView: UIViewRepresentable {
     @MainActor final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         var batches: [BookBatch] = []
         var started: ContinuousClock.Instant?
+        var onCover: (() -> Void)?
         private var sent = 0
         private var ready = false
 
@@ -49,10 +53,12 @@ struct StoryView: UIViewRepresentable {
             guard ready else { return }
             while sent < batches.count {
                 guard let data = try? JSONEncoder().encode(batches[sent]) else { return }
+                let notify = sent == 0 ? onCover : nil
                 let preview = sent == 0 ? started : nil
                 view.callAsyncJavaScript("return window.addBatch(JSON.parse(batch))",
                     arguments: ["batch": String(decoding: data, as: UTF8.self)], in: nil, in: .page,
                     completionHandler: { result in
+                        if case .success = result { notify?() }
                         #if DEBUG
                         switch result {
                         case .success:
