@@ -33,7 +33,6 @@ struct BorrowSheetContainerView: View {
     /// 利用者選択画面で組チップにより絞り込み中の組ID（nilなら全組）
     @State private var selectedClassGroupId: UUID?
     @State private var alertState = AlertState()
-    @AppStorage(AnnualRecap.preferenceKey) private var recapEnabled = false
     @State private var recapChild: User?
     @State private var successFeedback = SuccessFeedback()
     /// 貸出が節目（同じ図書の繰り返し・連続週・種類数）に達したときの紙吹雪お祝いカード状態
@@ -464,7 +463,8 @@ struct BorrowSheetContainerView: View {
         guard isPopPendingAfterLend else { return }
         isPopPendingAfterLend = false
         #if os(iOS)
-            if recapChild != nil && AnnualRecap.isAvailable(enabled: recapEnabled) { return }
+            if recapChild != nil && AnnualRecap.canDistribute() { return }
+            recapChild = nil
         #endif
         onLendCompleted()
     }
@@ -503,7 +503,7 @@ struct BorrowSheetContainerView: View {
             )
             #if os(iOS)
                 recapChild =
-                    AnnualRecap.isAvailable(enabled: recapEnabled)
+                    AnnualRecap.canDistribute()
                     ? userModel.getFamilyMembers(of: slotUserId).first(where: {
                         $0.userType == .child
                     }) : nil

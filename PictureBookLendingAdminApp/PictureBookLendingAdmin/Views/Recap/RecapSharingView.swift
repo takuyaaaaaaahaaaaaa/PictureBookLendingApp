@@ -95,7 +95,7 @@
 
         private func issueCode() async {
             defer { preparing = false }
-            guard AnnualRecap.isAvailable(enabled: enabled), child.userType == .child else {
+            guard AnnualRecap.canDistribute(), child.userType == .child else {
                 return finish()
             }
             let recap = AnnualRecap(childID: child.id, loans: loans.getAllLoans())
@@ -113,7 +113,7 @@
                 let items = try await RecapBooks.prepare(
                     recap, catalog: catalog,
                     name: includeName ? child.name : nil)
-                guard !Task.isCancelled, !closed, AnnualRecap.isAvailable(enabled: enabled) else {
+                guard !Task.isCancelled, !closed, AnnualRecap.canDistribute() else {
                     return
                 }
                 radio.send(items)
