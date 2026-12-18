@@ -79,11 +79,15 @@
                                     .buttonStyle(.bordered)
                                     .accessibilityIdentifier("return.recap.undo")
                                 }
-                                Divider()
-                                Button("今年の絵本まとめを受け取る", systemImage: "gift.fill") {
+                                Button {
                                     expanded = true
+                                } label: {
+                                    RecapInvitation()
                                 }
-                                .buttonStyle(.borderedProminent)
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("今年の絵本まとめを受け取る")
+                                .accessibilityInputLabels(["スマホで受け取る", "今年の絵本まとめを受け取る"])
+                                .accessibilityHint("名前を入れるか選んで、スマホ用のQRコードを表示できます。")
                                 .accessibilityIdentifier(
                                     undo == nil ? "borrow.recap" : "return.recap"
                                 )
@@ -110,6 +114,77 @@
             .onChange(of: phase) {
                 if phase == .background && !expanded { close() }
             }
+        }
+    }
+
+    private struct RecapInvitation: View {
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var lightPassed = false
+        private let green = Color(red: 0.09, green: 0.27, blue: 0.23)
+        private let gold = Color(red: 0.78, green: 0.51, blue: 0.13)
+
+        private let shape = RoundedRectangle(cornerRadius: 18)
+        private var sparkle: some View {
+            Image(systemName: "sparkle").foregroundStyle(gold).font(.caption)
+        }
+
+        var body: some View {
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    sparkle
+                    Text("今年の絵本まとめ")
+                        .font(.system(.title3, design: .serif, weight: .bold))
+                    sparkle
+                }
+                Text("どんな絵本に出会ったかな？")
+                    .font(.subheadline)
+                HStack(spacing: 8) {
+                    Image(systemName: "gift.fill").foregroundStyle(.white, Color.yellow)
+                    Text("スマホで受け取る").font(.headline)
+                    Image(systemName: "chevron.right").font(.caption.bold())
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(green, in: Capsule())
+                .padding(.top, 4)
+            }
+            .foregroundStyle(green)
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .background {
+                LinearGradient(
+                    colors: [
+                        Color(red: 1, green: 0.94, blue: 0.76),
+                        Color(red: 1, green: 0.99, blue: 0.93),
+                        Color(red: 1, green: 0.91, blue: 0.68),
+                    ],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                )
+                .overlay {
+                    if !reduceMotion {
+                        GeometryReader { bounds in
+                            LinearGradient(
+                                colors: [.clear, .white.opacity(0.88), .clear],
+                                startPoint: .leading, endPoint: .trailing
+                            )
+                            .frame(width: 80)
+                            .rotationEffect(.degrees(18))
+                            .offset(x: lightPassed ? bounds.size.width + 60 : -140)
+                            .onAppear {
+                                withAnimation(.easeInOut(duration: 1.3).delay(0.35)) {
+                                    lightPassed = true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .clipShape(shape)
+            .overlay {
+                shape.strokeBorder(gold.opacity(0.55))
+            }
+            .contentShape(shape)
         }
     }
 
