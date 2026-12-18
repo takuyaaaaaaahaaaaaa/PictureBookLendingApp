@@ -20,6 +20,41 @@
             XCTAssertFalse(AnnualRecap.canDistribute(at: december, defaults: defaults))
         }
 
+        func testCompletionOffersRecapRepeatedlyForEligibleChild() throws {
+            let suite = UUID().uuidString
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+            defer { defaults.removePersistentDomain(forName: suite) }
+            defaults.set(true, forKey: AnnualRecap.preferenceKey)
+            let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-15T00:00:00Z"))
+            let child = User(name: "園児", classGroupId: UUID())
+            let guardian = User(
+                name: "保護者", classGroupId: child.classGroupId,
+                userType: .guardian(relatedChildId: child.id))
+            let sibling = User(name: "きょうだい", classGroupId: child.classGroupId)
+            let loan = Loan(bookId: UUID(), user: guardian, loanDate: now, dueDate: now)
+            func offer(_ user: User, remaining: Bool = false) -> RecapCompletion? {
+                RecapCompletion.offer(
+                    child: user, loans: [loan], message: "完了",
+                    hasRemainingLoans: remaining, at: now, defaults: defaults)
+            }
+            XCTAssertNil(offer(child, remaining: true))
+            XCTAssertNil(offer(sibling))
+            XCTAssertNil(offer(guardian))
+            for _ in 0..<4 {
+                XCTAssertEqual(offer(child)?.child.id, child.id)
+            }
+            for count in [0, 100, 101] {
+                let loans = (0..<count).map { _ in
+                    Loan(bookId: UUID(), user: child, loanDate: now, dueDate: now)
+                }
+                let result = RecapCompletion.offer(
+                    child: child, loans: loans, message: "完了", at: now, defaults: defaults)
+                XCTAssertEqual(result != nil, count == 100)
+            }
+            defaults.set(false, forKey: AnnualRecap.preferenceKey)
+            XCTAssertNil(offer(child))
+        }
+
         func testClipAndAndroidOpenSameTicket() throws {
             let ticket = Ticket()
             for page in [Ticket.landingPage, Ticket.clipPage] {

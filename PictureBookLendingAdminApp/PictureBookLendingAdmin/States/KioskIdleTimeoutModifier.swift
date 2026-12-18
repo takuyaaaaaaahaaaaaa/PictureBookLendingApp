@@ -9,7 +9,7 @@ import SwiftUI
 /// 画面を離れるとタスクは自動キャンセルされる
 private struct KioskIdleTimeoutModifier: ViewModifier {
     /// 無操作タイムアウトの秒数
-    static let timeout: Duration = .seconds(15)
+    let timeout: Duration
 
     /// 操作のたびに変える値（変わるたびにタイマーが再起動する）
     let ticket: Int
@@ -18,7 +18,7 @@ private struct KioskIdleTimeoutModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.task(id: ticket) {
-            try? await Task.sleep(for: Self.timeout)
+            try? await Task.sleep(for: timeout)
             if Task.isCancelled { return }
             onTimeout()
         }
@@ -30,8 +30,11 @@ extension View {
     ///
     /// - Parameters:
     ///   - ticket: 操作のたびに変えるトークン
+    ///   - timeout: 自動で閉じるまでの待ち時間（標準15秒）
     ///   - onTimeout: タイムアウト時の処理
-    func kioskIdleTimeout(ticket: Int, onTimeout: @escaping () -> Void) -> some View {
-        modifier(KioskIdleTimeoutModifier(ticket: ticket, onTimeout: onTimeout))
+    func kioskIdleTimeout(
+        ticket: Int, timeout: Duration = .seconds(15), onTimeout: @escaping () -> Void
+    ) -> some View {
+        modifier(KioskIdleTimeoutModifier(timeout: timeout, ticket: ticket, onTimeout: onTimeout))
     }
 }
