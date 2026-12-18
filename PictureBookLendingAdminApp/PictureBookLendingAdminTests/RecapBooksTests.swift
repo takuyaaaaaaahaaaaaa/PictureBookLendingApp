@@ -6,6 +6,20 @@
     @testable import PictureBookLendingAdmin
 
     final class RecapBooksTests: XCTestCase {
+        func testRecapSettingChangesBetweenLoansWithoutRestart() throws {
+            let suite = UUID().uuidString
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let december = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-15T00:00:00Z"))
+            XCTAssertFalse(AnnualRecap.canDistribute(at: december, defaults: defaults))
+            for enabled in [true, false, true] {
+                defaults.set(enabled, forKey: AnnualRecap.preferenceKey)
+                XCTAssertEqual(AnnualRecap.canDistribute(at: december, defaults: defaults), enabled)
+            }
+            defaults.removeObject(forKey: AnnualRecap.preferenceKey)
+            XCTAssertFalse(AnnualRecap.canDistribute(at: december, defaults: defaults))
+        }
+
         func testClipAndAndroidOpenSameTicket() throws {
             let ticket = Ticket()
             for page in [Ticket.landingPage, Ticket.clipPage] {

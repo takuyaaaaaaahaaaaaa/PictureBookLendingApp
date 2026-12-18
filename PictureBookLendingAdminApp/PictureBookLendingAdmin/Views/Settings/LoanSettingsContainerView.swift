@@ -12,7 +12,6 @@ struct LoanSettingsContainerView: View {
     @Environment(LoanSettingsModel.self) private var loanSettingsModel
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage(AnnualRecap.preferenceKey) private var recapEnabled = false
     @State private var distributeRecap = false
     @State private var loanPeriodDays: Int = 14
     @State private var maxBooksPerUser: Int = 1
@@ -62,7 +61,7 @@ struct LoanSettingsContainerView: View {
 
         do {
             try loanSettingsModel.updateSettings(newSettings)
-            recapEnabled = distributeRecap
+            UserDefaults.standard.set(distributeRecap, forKey: AnnualRecap.preferenceKey)
 
             // 成功時は即座に画面を閉じる
             dismiss()
@@ -78,7 +77,7 @@ struct LoanSettingsContainerView: View {
     }
 
     private func loadCurrentSettings() {
-        distributeRecap = recapEnabled
+        distributeRecap = UserDefaults.standard.bool(forKey: AnnualRecap.preferenceKey)
         loanPeriodDays = loanSettingsModel.settings.defaultLoanPeriodDays
         maxBooksPerUser = loanSettingsModel.settings.maxBooksPerUser
     }
