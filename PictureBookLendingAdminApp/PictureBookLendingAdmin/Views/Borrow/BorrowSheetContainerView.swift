@@ -184,6 +184,7 @@ struct BorrowSheetContainerView: View {
             } else {
                 BorrowerListView(
                     sections: allUserSections,
+                    layoutStyle: .selectionGrid,
                     // 自分の組が分かっていて切り替えたい画面なので、
                     // チップはインデックスではなくフィルタとして動作させる
                     chipBehavior: .filter(selection: $selectedClassGroupId),
@@ -514,7 +515,7 @@ private struct BorrowConfirmRoute: Hashable {
     let userId: UUID
 }
 
-#Preview {
+#Preview("貸出先・空き枠なしと長い名前") {
     let mockFactory = MockRepositoryFactory()
     let bookModel = BookModel(
         repository: mockFactory.bookRepository,
@@ -528,7 +529,7 @@ private struct BorrowConfirmRoute: Hashable {
         loanSettingsRepository: mockFactory.loanSettingsRepository
     )
 
-    // 組1つ・園児2人（うち1人に保護者を紐付け）・図書1冊（貸出可能）をセットアップ
+    // 1人だけの組と、保護者枠のみ空き・全枠使用中・長い名前の混在する組を確認する。
     let momo = ClassGroup(name: "もも組", ageGroup: AgeGroup.age(4), year: 2026)
     try! mockFactory.classGroupRepository.save(momo)
 
@@ -537,7 +538,17 @@ private struct BorrowConfirmRoute: Hashable {
         User(
             name: "伊藤 由美子", classGroupId: momo.id,
             userType: .guardian(relatedChildId: sakura.id)))
-    _ = try! userModel.registerUser(User(name: "あおき はると", classGroupId: momo.id))
+    let haruto = try! userModel.registerUser(User(name: "あおき はると", classGroupId: momo.id))
+    for name in ["うえだ そうた", "かとう ひまり", "さとう こうのすけ", "たなか あおい", "なかむら ゆい", "ほしの りく"] {
+        _ = try! userModel.registerUser(User(name: name, classGroupId: momo.id))
+    }
+    let tsubomi = ClassGroup(name: "つぼみ組", ageGroup: .age(3), year: 2026)
+    try! mockFactory.classGroupRepository.save(tsubomi)
+    _ = try! userModel.registerUser(User(name: "はる", classGroupId: tsubomi.id))
+    let first = try! bookModel.registerBook(Book(title: "つきのもり"))
+    let second = try! bookModel.registerBook(Book(title: "うみのたび"))
+    _ = try! loanModel.lendBook(bookId: first.id, userId: haruto.id)
+    _ = try! loanModel.lendBook(bookId: second.id, userId: sakura.id)
 
     let guriToGura = try! bookModel.registerBook(Book(title: "ぐりとぐら", author: "中川李枝子"))
 

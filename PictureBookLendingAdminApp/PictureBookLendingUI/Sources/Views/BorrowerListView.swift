@@ -56,12 +56,17 @@ public struct BorrowerListSection: Identifiable, Equatable, Sendable {
 public struct BorrowerListView<Header: View>: View {
     #if os(iOS)
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+        @ScaledMetric(relativeTo: .title3) private var selectionCardWidth: CGFloat = 164
+        @ScaledMetric(relativeTo: .title3) private var returnCardWidth: CGFloat = 240
     #endif
 
-    /// 一覧の表示方式。返却の入口だけregular幅でコレクションにする。
+    /// 利用者一覧の表示方式。
     public enum LayoutStyle: Hashable {
         case list
+        /// 返却一覧は横幅がregularのときに複数列にする。
         case adaptiveColumns
+        /// 貸出シートはサイズクラスによらず、実際の幅に合わせて並べる。
+        case selectionGrid
     }
 
     /// 組チップの動作モード
@@ -115,14 +120,19 @@ public struct BorrowerListView<Header: View>: View {
         self.header = header()
     }
 
-    private var usesAdaptiveColumns: Bool {
+    private var minimumCardWidth: CGFloat? {
         #if os(iOS)
-            layoutStyle == .adaptiveColumns && horizontalSizeClass == .regular
+            switch layoutStyle {
+            case .selectionGrid: selectionCardWidth
+            case .adaptiveColumns: horizontalSizeClass == .regular ? returnCardWidth : nil
+            case .list: nil
+            }
         #else
-            // sizeClassがない環境は従来の一覧を保つ。
-            false
+            nil
         #endif
     }
+
+    private var usesAdaptiveColumns: Bool { minimumCardWidth != nil }
 
     /// 一覧に表示するセクション（フィルタモードで組が選ばれていればその組だけ）
     private var displayedSections: [BorrowerListSection] {
@@ -162,8 +172,9 @@ public struct BorrowerListView<Header: View>: View {
                 // 「利用者がいない」空状態と誤認しないため）
                 if sections.allSatisfy({ $0.rows.isEmpty }) {
                     emptyStateView
-                } else if usesAdaptiveColumns {
+                } else if let minimumCardWidth {
                     BorrowerCollectionView(
+                        minimumCardWidth: minimumCardWidth,
                         sections: displayedSections,
                         showsDisclosureIndicator: showsDisclosureIndicator,
                         onSelect: onSelect)
@@ -370,14 +381,13 @@ extension BorrowerListView where Header == EmptyView {
 }
 
 private struct BorrowerCollectionView: View {
-    @ScaledMetric(relativeTo: .title3) private var minimumCardWidth = Layout.minimumCardWidth
+    let minimumCardWidth: CGFloat
 
     let sections: [BorrowerListSection]
     let showsDisclosureIndicator: Bool
     let onSelect: (BorrowerRowDisplay) -> Void
 
     private enum Layout {
-        static let minimumCardWidth: CGFloat = 240
         static let maximumColumns = 4
         static let spacing: CGFloat = 12
         static let sectionSpacing: CGFloat = 24
@@ -391,7 +401,9 @@ private struct BorrowerCollectionView: View {
                 1,
                 min(
                     Layout.maximumColumns,
-                    Int((availableWidth + Layout.spacing) / (minimumCardWidth + Layout.spacing))
+                    Int(
+                        (availableWidth + Layout.spacing)
+                            / (minimumCardWidth + Layout.spacing))
                 )
             )
             let columns = Array(
