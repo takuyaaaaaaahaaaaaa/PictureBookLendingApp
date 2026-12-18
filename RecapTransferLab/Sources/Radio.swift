@@ -4,7 +4,7 @@ import UIKit
 
 @Observable @MainActor
 final class Radio: NSObject {
-    private(set) var status = "新しく受け取るときは、2台を近くに置いてください。" {
+    private(set) var status = "" {
         didSet {
             #if DEBUG
             print("[TransferLab]", status)
@@ -31,6 +31,7 @@ final class Radio: NSObject {
     private var timeout: Task<Void, Never>?
     private(set) var started = ContinuousClock.now
     private var result = ""
+    var receiverNotice: String { status == result ? "" : status }
     private var awaitingStartResponse = false
 
     func send(_ books: [SampleBook], using token: Ticket = Ticket()) {
@@ -311,12 +312,17 @@ extension Radio: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBPer
                 guard batch.books.allSatisfy({ UIImage(data: $0.cover)?.preparingForDisplay() != nil })
                 else { throw TransferError.malformed }
                 batches.append(batch)
-                if batch.offset == 0 { status = "表紙を受信しました。 " + report(buffer.bytes.count) }
+                #if DEBUG
+                if batch.offset == 0 { print("[TransferLab] 表紙を受信しました。", report(buffer.bytes.count)) }
+                #endif
             }
             guard buffer.bytes.count == buffer.total else { return }
             let books = try stream.complete()
             onBooks?(books)
-            result = "\(books.count)冊を復元しました。\n" + report(buffer.total)
+            result = "受け取りました。"
+            #if DEBUG
+            print("[TransferLab]", report(buffer.total))
+            #endif
             peripheral.writeValue(
                 ticket.receipt(for: buffer.bytes), for: characteristic, type: .withResponse)
         } catch {
