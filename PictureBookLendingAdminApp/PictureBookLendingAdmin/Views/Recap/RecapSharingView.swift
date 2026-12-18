@@ -4,7 +4,134 @@
     import PictureBookLendingUI
     import SwiftUI
 
+    struct RecapCompletion {
+        let child: User
+        let message: String
+        let milestone: String?
+
+        // 受け取り履歴は判定に使わず、その都度、今の貸出記録を確認する。
+        static func offer(
+            child: User?, loans: @autoclosure () -> [Loan], message: String,
+            milestone: String? = nil, hasRemainingLoans: Bool = false,
+            at date: Date = .now, defaults: UserDefaults = .standard
+        ) -> Self? {
+            guard !hasRemainingLoans, AnnualRecap.canDistribute(at: date, defaults: defaults),
+                let child, child.userType == .child
+            else { return nil }
+            let recap = AnnualRecap(childID: child.id, loans: loans(), at: date)
+            guard (1...Ticket.maxBooks).contains(recap.entries.count) else { return nil }
+            return Self(child: child, message: message, milestone: milestone)
+        }
+    }
+
+    extension View {
+        func recapCompletion(
+            _ completion: RecapCompletion?, undo: (() -> Void)? = nil,
+            close: @escaping () -> Void
+        ) -> some View {
+            disabled(completion != nil)
+                .accessibilityHidden(completion != nil)
+                .overlay {
+                    if let completion {
+                        RecapCompletionCard(completion: completion, undo: undo, close: close)
+                    }
+                }
+        }
+    }
+
+    /// 貸出・返却完了のメッセージと受け取りの選択肢を同じカードに載せる。
+    private struct RecapCompletionCard: View {
+        let completion: RecapCompletion
+        let undo: (() -> Void)?
+        @Environment(\.scenePhase) private var phase
+        let close: () -> Void
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+        @State private var expanded = false
+
+        var body: some View {
+            ZStack {
+                Color.black.opacity(0.22).ignoresSafeArea()
+                if completion.milestone != nil && !reduceMotion && !expanded {
+                    ConfettiView(seed: 1)
+                }
+                GeometryReader { bounds in
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            if !expanded {
+                                if let milestone = completion.milestone {
+                                    Image(systemName: "party.popper.fill").foregroundStyle(.orange)
+                                        .font(.largeTitle)
+                                    Text(milestone).font(.title2.bold())
+                                } else {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .symbolRenderingMode(.palette)
+                                        .foregroundStyle(
+                                            AppColor.borrowActionForeground, AppColor.borrowAction
+                                        )
+                                        .font(.system(size: 56))
+                                }
+                                Text(completion.message).font(.title3.bold())
+                                if let undo {
+                                    Button(
+                                        "元に戻す", systemImage: "arrow.uturn.backward", action: undo
+                                    )
+                                    .buttonStyle(.bordered)
+                                    .accessibilityIdentifier("return.recap.undo")
+                                }
+                                Divider()
+                                Button("今年の絵本まとめを受け取る", systemImage: "gift.fill") {
+                                    expanded = true
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .accessibilityIdentifier(
+                                    undo == nil ? "borrow.recap" : "return.recap"
+                                )
+                                .kioskIdleTimeout(
+                                    ticket: 0, timeout: .seconds(voiceOver ? 15 : 7),
+                                    onTimeout: close)
+                                Button("完了", action: close).buttonStyle(.bordered)
+                            } else {
+                                RecapControls(child: completion.child, close: close)
+                            }
+                        }
+                        .controlSize(.large)
+                        .multilineTextAlignment(.center)
+                        .padding(24)
+                        .frame(maxWidth: 420)
+                        .background(.regularMaterial, in: .rect(cornerRadius: 22))
+                        .padding(16)
+                        .frame(maxWidth: .infinity, minHeight: bounds.size.height)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+            }
+            .accessibilityAddTraits(.isModal)
+            .onChange(of: phase) {
+                if phase == .background && !expanded { close() }
+            }
+        }
+    }
+
     struct RecapSharingView: View {
+        let child: User
+        let close: () -> Void
+
+        var body: some View {
+            NavigationStack {
+                ScrollView {
+                    RecapControls(child: child, close: close)
+                        .frame(maxWidth: 420)
+                        .padding(24)
+                        .frame(maxWidth: .infinity)
+                }
+                .navigationTitle("今年の絵本まとめ")
+                .navigationBarTitleDisplayMode(.inline)
+            }
+        }
+    }
+
+    private struct RecapControls: View {
         let child: User
         let close: () -> Void
         @Environment(LoanModel.self) private var loans
@@ -19,58 +146,50 @@
         @State private var closed = false
 
         var body: some View {
-            NavigationStack {
-                ScrollView {
-                    VStack(spacing: 20) {
-                        if radio.running {
-                            if let code = radio.code,
-                                let url = URL(
-                                    string: iPhone
-                                        ? code.replacingOccurrences(
-                                            of: Ticket.landingPage, with: Ticket.clipPage) : code)
-                            {
-                                Picker("受け取る端末", selection: $iPhone) {
-                                    Text("iPhone").tag(true)
-                                    Text("Android").tag(false)
-                                }.pickerStyle(.segmented).frame(maxWidth: 340)
-                                FeedbackQRCodeView(
-                                    url: url,
-                                    instruction: iPhone
-                                        ? "カメラで読み取り「開く」を押してください。受信が始まらない場合は、アプリ内でもう一度読み取ってください。"
-                                        : "カメラで読み取り、Chromeで開いてください。"
-                                )
-                                .id(url)
-                                .frame(width: 338, height: 396)
-                                .background(.white, in: .rect(cornerRadius: 16))
-                                .environment(\.colorScheme, .light)
-                            } else {
-                                ProgressView(value: radio.progress)
-                            }
-                            Text(radio.status).multilineTextAlignment(.center)
-                        } else if preparing {
-                            ProgressView("絵本を集めています…")
-                        } else {
-                            Image(systemName: "gift.fill").font(.largeTitle).foregroundStyle(.tint)
-                            Text("\(child.name)さんの絵本まとめ").font(.title2.bold())
-                            Text("今年借りた絵本をスマートフォンで振り返れます。")
-                            Toggle("まとめに名前を入れる", isOn: $includeName)
-                            Text("QRコードは2分間有効です。近くで読み取った方はどなたでも受け取れます。受け取りが終わったら「完了」を押してください。")
-                                .font(.callout).foregroundStyle(.secondary)
-                            if let issue { Text(issue).foregroundStyle(.red) }
-                            Button("絵本まとめを受け取る", systemImage: "qrcode") {
-                                preparing = true
-                            }
-                            .buttonStyle(.borderedProminent).controlSize(.large)
-                            .kioskIdleTimeout(ticket: includeName ? 1 : 0, onTimeout: finish)
-                        }
-                        Button("完了", action: finish).buttonStyle(.bordered).controlSize(.large)
+            VStack(spacing: 20) {
+                if radio.running {
+                    if let code = radio.code,
+                        let url = URL(
+                            string: iPhone
+                                ? code.replacingOccurrences(
+                                    of: Ticket.landingPage, with: Ticket.clipPage) : code)
+                    {
+                        Picker("受け取る端末", selection: $iPhone) {
+                            Text("iPhone").tag(true)
+                            Text("Android").tag(false)
+                        }.pickerStyle(.segmented).frame(maxWidth: 340)
+                        QRCodeImage(url: url)
+                            .id(url)
+                            .padding(16)
+                            .background(.white, in: .rect(cornerRadius: 16))
+                            .environment(\.colorScheme, .light)
+                        Text(
+                            iPhone
+                                ? "カメラで読み取り「開く」を押してください。受信が始まらない場合は、アプリ内でもう一度読み取ってください。"
+                                : "カメラで読み取り、Chromeで開いてください。"
+                        )
+                        .font(.callout).foregroundStyle(.secondary)
+                    } else {
+                        ProgressView(value: radio.progress)
                     }
-                    .frame(maxWidth: 420)
-                    .padding(24)
-                    .frame(maxWidth: .infinity)
+                    Text(radio.status).multilineTextAlignment(.center)
+                } else if preparing {
+                    ProgressView("絵本を集めています…")
+                } else {
+                    Image(systemName: "gift.fill").font(.largeTitle).foregroundStyle(.tint)
+                    Text("\(child.name)さんの絵本まとめ").font(.title2.bold())
+                    Text("今年借りた絵本をスマートフォンで振り返れます。")
+                    Toggle("まとめに名前を入れる", isOn: $includeName)
+                    Text("QRコードは2分間有効です。近くで読み取った方はどなたでも受け取れます。受け取りが終わったら「完了」を押してください。")
+                        .font(.callout).foregroundStyle(.secondary)
+                    if let issue { Text(issue).foregroundStyle(.red) }
+                    Button("QRコードを表示", systemImage: "qrcode") {
+                        preparing = true
+                    }
+                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .kioskIdleTimeout(ticket: includeName ? 1 : 0, onTimeout: finish)
                 }
-                .navigationTitle("今年の絵本まとめ")
-                .navigationBarTitleDisplayMode(.inline)
+                Button("完了", action: finish).buttonStyle(.bordered).controlSize(.large)
             }
             .task(id: preparing) {
                 if preparing { await issueCode() }
@@ -103,8 +222,8 @@
                 issue = "今年の貸出記録はありません。"
                 return
             }
-            guard recap.entries.count <= 100 else {
-                issue = "100種類までの絵本を送信できます。"
+            guard recap.entries.count <= Ticket.maxBooks else {
+                issue = "\(Ticket.maxBooks)種類までの絵本を送信できます。"
                 return
             }
             let catalog = Dictionary(

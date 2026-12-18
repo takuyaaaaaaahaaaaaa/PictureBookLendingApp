@@ -90,7 +90,8 @@ public struct CelebrationFeedbackView: View {
 /// 画面下の左右から紙片が「パンッ」と舞い上がり、重力に引かれて舞い落ちる。
 /// 紙片は毎フレーム、シード付き乱数から決定的に再生成するため、
 /// 状態として保持せず軽量に描画できる。
-struct ConfettiView: View {
+public struct ConfettiView: View {
+    public init(seed: Int) { self.seed = seed }
     /// 紙片の散り方を決めるシード（表示ごとに変えると散り方も変わる）
     let seed: Int
 
@@ -107,7 +108,7 @@ struct ConfettiView: View {
         static let fadeStart: Double = 0.7
     }
 
-    var body: some View {
+    public var body: some View {
         TimelineView(.animation) { timeline in
             Canvas { context, size in
                 let elapsed = timeline.date.timeIntervalSince(startDate)

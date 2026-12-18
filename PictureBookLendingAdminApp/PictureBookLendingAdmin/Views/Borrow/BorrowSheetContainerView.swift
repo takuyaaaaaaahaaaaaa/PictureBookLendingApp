@@ -33,7 +33,9 @@ struct BorrowSheetContainerView: View {
     /// 利用者選択画面で組チップにより絞り込み中の組ID（nilなら全組）
     @State private var selectedClassGroupId: UUID?
     @State private var alertState = AlertState()
-    @State private var recapChild: User?
+    #if os(iOS)
+        @State private var completion: RecapCompletion?
+    #endif
     @State private var successFeedback = SuccessFeedback()
     /// 貸出が節目（同じ図書の繰り返し・連続週・種類数）に達したときの紙吹雪お祝いカード状態
     @State private var celebrationFeedback = CelebrationFeedback()
@@ -103,19 +105,6 @@ struct BorrowSheetContainerView: View {
         case abandoned
     }
 
-    @ViewBuilder
-    private var content: some View {
-        #if os(iOS)
-            if let recapChild, !isPopPendingAfterLend {
-                RecapSharingView(child: recapChild, close: onLendCompleted)
-            } else {
-                lending
-            }
-        #else
-            lending
-        #endif
-    }
-
     private var lending: some View {
         NavigationStack(path: $sheetPath) {
             borrowerPickScreen(for: context)
@@ -126,7 +115,7 @@ struct BorrowSheetContainerView: View {
     }
 
     var body: some View {
-        content
+        lending
             .alert(alertState.title, isPresented: $alertState.isPresented) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -139,6 +128,10 @@ struct BorrowSheetContainerView: View {
             // 枠確認画面での返却（本の入れ替え）に対するUndoカード。
             // 取り消してもその場に留まり、枠に本が戻るのを見せる
             .undoFeedback($undoFeedback, onUndo: handleUndoReturn)
+            #if os(iOS)
+                .recapCompletion(completion, close: onLendCompleted)
+                .sensoryFeedback(.success, trigger: completion != nil)
+            #endif
             .onChange(of: successFeedback.isPresented) {
                 if !successFeedback.isPresented { feedbackEnded() }
             }
@@ -431,6 +424,9 @@ struct BorrowSheetContainerView: View {
     /// 貸出が完了した後の閉じるは離脱ではないため記録しない。
     /// 複数の無操作タイマーが同時に発火しても記録は1件に抑える（`sheetOutcome`）
     private func handleClose(reason: AnalyticsEvent.AbandonReason) {
+        #if os(iOS)
+            guard completion == nil else { return }
+        #endif
         if isBorrowInProgress {
             analytics.track(
                 .borrowAbandoned(
@@ -462,10 +458,6 @@ struct BorrowSheetContainerView: View {
     private func feedbackEnded() {
         guard isPopPendingAfterLend else { return }
         isPopPendingAfterLend = false
-        #if os(iOS)
-            if recapChild != nil && AnnualRecap.canDistribute() { return }
-            recapChild = nil
-        #endif
         onLendCompleted()
     }
 
@@ -479,16 +471,6 @@ struct BorrowSheetContainerView: View {
         do {
             let loan = try loanModel.lendBook(bookId: book.id, userId: slotUserId)
             let name = userModel.findUserById(slotUserId)?.name ?? ""
-            // 節目に達していたら✓カードの代わりに紙吹雪のお祝いを表示する。
-            // 同時に複数の節目に達した場合は、優先度の最も高い1つだけを祝う
-            if let milestone = loanModel.achievedMilestones(for: loan).first {
-                celebrationFeedback.show(
-                    title: milestone.celebrationTitle,
-                    message: milestone.celebrationMessage(userName: name, bookTitle: book.title)
-                )
-            } else {
-                successFeedback.show("\(name)さんに『\(book.title)』を貸出しました")
-            }
             // 保護者枠へのフォールバック＝園児の名前で入ったのに保護者の枠で借りたか
             // （保護者の名前で入って園児の枠で借りるのは通常の代行操作でありフォールバックではない）
             let usedSlotType = slotType(of: slotUserId)
@@ -501,16 +483,25 @@ struct BorrowSheetContainerView: View {
                     findMethod: context.findMethod
                 )
             )
-            #if os(iOS)
-                recapChild =
-                    AnnualRecap.canDistribute()
-                    ? userModel.getFamilyMembers(of: slotUserId).first(where: {
-                        $0.userType == .child
-                    }) : nil
-            #endif
             sheetOutcome = .completed
-            isPopPendingAfterLend = true
             idleTicket += 1
+            let milestone = loanModel.achievedMilestones(for: loan).first
+            let message =
+                milestone?.celebrationMessage(userName: name, bookTitle: book.title)
+                ?? "\(name)さんに『\(book.title)』を貸出しました"
+            #if os(iOS)
+                completion = RecapCompletion.offer(
+                    child: userModel.familyRepresentative(of: slotUserId),
+                    loans: loanModel.getAllLoans(), message: message,
+                    milestone: milestone?.celebrationTitle)
+                if completion != nil { return }
+            #endif
+            isPopPendingAfterLend = true
+            if let milestone {
+                celebrationFeedback.show(title: milestone.celebrationTitle, message: message)
+            } else {
+                successFeedback.show(message)
+            }
         } catch {
             alertState = .error("貸出に失敗しました", message: error.localizedDescription)
         }
@@ -555,6 +546,7 @@ private struct BorrowConfirmRoute: Hashable {
         onClose: {},
         onLendCompleted: {}
     )
+    .environment(bookModel)
     .environment(userModel)
     .environment(loanModel)
     .environment(classGroupModel)

@@ -6,7 +6,6 @@ import SwiftUI
 /// 保護者向けの報告フォームなど、印刷・掲示して院外の利用者に
 /// スキャンしてもらうことを想定している。
 public struct FeedbackQRCodeView: View {
-    @State private var qrCGImage: CGImage?
 
     let url: URL
     let instruction: LocalizedStringKey
@@ -23,17 +22,7 @@ public struct FeedbackQRCodeView: View {
     public var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Group {
-                    if let qrCGImage {
-                        Image(decorative: qrCGImage, scale: 1)
-                            .interpolation(.none)
-                            .resizable()
-                    } else {
-                        ProgressView()
-                    }
-                }
-                .frame(width: 280, height: 280)
-
+                QRCodeImage(url: url)
                 Text(instruction).multilineTextAlignment(.center)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -56,6 +45,26 @@ public struct FeedbackQRCodeView: View {
             }
             .padding()
         }
+    }
+}
+
+/// QR画像だけを表示する。案内PDFは保護者向けフォーム専用。
+public struct QRCodeImage: View {
+    @State private var qrCGImage: CGImage?
+    let url: URL
+    public init(url: URL) { self.url = url }
+    public var body: some View {
+        Group {
+            if let qrCGImage {
+                Image(decorative: qrCGImage, scale: 1)
+                    .interpolation(.none)
+                    .resizable()
+            } else {
+                ProgressView()
+            }
+        }
+        .aspectRatio(1, contentMode: .fit).frame(maxWidth: 280)
+
         .task(id: url) {
             qrCGImage = Self.makeQRCode(from: url.absoluteString)
         }

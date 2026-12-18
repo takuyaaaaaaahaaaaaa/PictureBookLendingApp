@@ -19,6 +19,7 @@ enum TransferError: Error {
 
 /// The QR is a short-lived bearer credential. Only its derived service UUID is advertised.
 struct Ticket {
+    static let maxBooks = 100
     private static let prefix = "ehon-transfer:1:"
     // The HTTPS request only fetches the common page. Never put the key in the query.
     static let landingPage = "https://takuyaaaaaaahaaaaaa.github.io/PictureBookLendingApp/recap/"
@@ -63,7 +64,7 @@ struct Ticket {
     }
 
     func seal(_ books: [SampleBook]) throws -> Data {
-        guard (1...100).contains(books.count), Set(books.map(\.id)).count == books.count else {
+        guard (1...Ticket.maxBooks).contains(books.count), Set(books.map(\.id)).count == books.count else {
             throw TransferError.malformed
         }
         var stream = Data()
@@ -133,7 +134,7 @@ struct BookStream {
         }
         guard bytes.count >= end else { return nil }
         let part = try ticket.decrypt(bytes.subdata(in: (cursor + 4)..<end))
-        guard (1...100).contains(part.total), part.offset == ids.count,
+        guard (1...Ticket.maxBooks).contains(part.total), part.offset == ids.count,
               part.books.count == min(cursor == 0 ? 3 : 6, part.total - part.offset),
               part.indices.count == part.books.count,
               (end == totalBytes) == (part.offset + part.books.count == part.total)
