@@ -1,8 +1,25 @@
 import Foundation
 import Kingfisher
 
+#if os(iOS)
+    import UIKit
+#endif
+
 /// 旧デフォルトキャッシュとは分け、既存ファイルを削除せず新しい期限を適用する。
-enum ExternalBookCoverCache {
+public enum ExternalBookCoverCache {
+    #if os(iOS)
+        public static func thumbnail(for sources: [String], maxPixels: Int) async -> UIImage? {
+            for key in sources {
+                if let image = try? await cache.retrieveImage(
+                    forKey: key, options: [.diskCacheAccessExtendingExpiration(.none)]
+                ).image {
+                    return await image.byPreparingThumbnail(
+                        ofSize: CGSize(width: maxPixels, height: maxPixels))
+                }
+            }
+            return nil
+        }
+    #endif
     private static let cache = ImageCache(name: "ExternalBookCovers-30Days-v1")
 
     @MainActor

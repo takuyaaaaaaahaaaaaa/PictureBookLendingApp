@@ -81,9 +81,26 @@ struct PictureBookLendingAdminApp: App {
 
     }
 
+    #if os(iOS)
+        private struct RecapLink: Identifiable {
+            let id: URL
+        }
+        @State private var recapLink: RecapLink?
+    #endif
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                #if os(iOS)
+                    .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                        guard let url = activity.webpageURL,
+                            url.absoluteString == Ticket.clipPage
+                                || Ticket(invocationURL: url) != nil
+                        else { return }
+                        recapLink = RecapLink(id: url)
+                    }
+                    .sheet(item: $recapLink) { link in RecapReceiverScreen(url: link.id) }
+                #endif
                 .environment(bookModel)
                 .environment(userModel)
                 .environment(loanModel)
