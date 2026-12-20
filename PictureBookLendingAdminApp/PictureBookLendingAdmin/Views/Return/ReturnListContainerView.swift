@@ -27,7 +27,7 @@ struct ReturnListContainerView: View {
     @State private var isOverdueOnly = false
     /// 一覧をトップへ戻すトリガ（返却完了ごとにインクリメント）
     @State private var scrollToTopTrigger = 0
-    /// 返却後、Undoカードの表示が終わったら一覧へ戻るための予約フラグ
+    /// 全冊返却後、完了カードの表示が終わったら一覧へ戻るための予約フラグ
     @State private var isDismissPendingAfterReturn = false
     /// 家庭の画面の無操作タイマーのトークン（操作のたびに更新して待ち時間を延長する）
     @State private var idleTicket = 0
@@ -100,7 +100,7 @@ struct ReturnListContainerView: View {
             #if os(iOS)
                 .interactiveDismissDisabled(completion != nil)
                 .recapCompletion(
-                    completion, undo: handleUndoReturn, close: dismissFamilyAndScrollTop)
+                    completion, undo: handleUndoReturn, close: closeReturnRecap)
             #endif
             // タイマーは一覧側のundoFeedbackに任せ、Sheetにはカードだけを表示する。
             // 通常の返却では、手動で閉じても同じ取り消し状態が一覧に残る。
@@ -129,6 +129,9 @@ struct ReturnListContainerView: View {
         }
         .undoFeedback($undoFeedback, onUndo: handleUndoReturn)
         .onChange(of: undoFeedback.isPresented) { wasPresented, isPresented in
+            #if os(iOS)
+                guard completion == nil else { return }
+            #endif
             // カードがタイムアウトで消えたら一覧へ戻る（Undoで消えた場合は
             // handleUndoReturnが先に予約を取り消しているため、その場に留まる）
             if wasPresented && !isPresented && isDismissPendingAfterReturn
@@ -336,6 +339,7 @@ struct ReturnListContainerView: View {
         analytics.track(
             .returnCompleted(elapsedMs: familyStopwatch?.elapsedMs(), wasOverdue: wasOverdue)
         )
+        isDismissPendingAfterReturn = !hasRemainingLoans
         undoBorrowerId = selectedBorrower?.id
         idleTicket += 1
         #if os(iOS)
@@ -343,18 +347,25 @@ struct ReturnListContainerView: View {
                 let offer = RecapCompletion.offer(
                     child: userModel.familyRepresentative(of: borrower.id),
                     loans: loanModel.getAllLoans(),
-                    message: "\(borrower.name)さんの絵本を返却しました",
-                    hasRemainingLoans: hasRemainingLoans)
+                    message: "\(borrower.name)さんの絵本を返却しました")
             {
                 // 通常の3秒タイマーを止め、取り消し対象のIDはそのまま使う。
                 undoFeedback.dismiss()
-                isDismissPendingAfterReturn = false
                 completion = offer
-                return
             }
         #endif
-        isDismissPendingAfterReturn = !hasRemainingLoans
     }
+
+    #if os(iOS)
+        private func closeReturnRecap() {
+            completion = nil
+            if isDismissPendingAfterReturn || scenePhase == .background {
+                dismissFamilyAndScrollTop()
+            } else {
+                idleTicket += 1
+            }
+        }
+    #endif
 
     private func dismissFamily() {
         isDismissPendingAfterReturn = false
