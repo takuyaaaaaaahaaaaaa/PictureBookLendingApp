@@ -32,27 +32,28 @@
                 userType: .guardian(relatedChildId: child.id))
             let sibling = User(name: "きょうだい", classGroupId: child.classGroupId)
             let loan = Loan(bookId: UUID(), user: guardian, loanDate: now, dueDate: now)
-            func offer(_ user: User, remaining: Bool = false) -> RecapCompletion? {
+            let returned = Loan(
+                bookId: UUID(), user: child, loanDate: now, dueDate: now, returnedDate: now)
+            func offer(_ user: User, loans: [Loan]) -> RecapCompletion? {
                 RecapCompletion.offer(
-                    child: user, loans: [loan], message: "完了",
-                    hasRemainingLoans: remaining, at: now, defaults: defaults)
+                    child: user, loans: loans, message: "完了", at: now, defaults: defaults)
             }
-            XCTAssertNil(offer(child, remaining: true))
-            XCTAssertNil(offer(sibling))
-            XCTAssertNil(offer(guardian))
+            XCTAssertNil(offer(sibling, loans: [loan]))
+            XCTAssertNil(offer(guardian, loans: [loan]))
+            XCTAssertEqual(offer(child, loans: [loan])?.child.id, child.id)
+            // 園児枠を返却し、保護者枠に貸出が残っていても繰り返し案内する。
             for _ in 0..<4 {
-                XCTAssertEqual(offer(child)?.child.id, child.id)
+                XCTAssertEqual(offer(child, loans: [returned, loan])?.child.id, child.id)
             }
             for count in [0, 100, 101] {
                 let loans = (0..<count).map { _ in
                     Loan(bookId: UUID(), user: child, loanDate: now, dueDate: now)
                 }
-                let result = RecapCompletion.offer(
-                    child: child, loans: loans, message: "完了", at: now, defaults: defaults)
+                let result = offer(child, loans: loans)
                 XCTAssertEqual(result != nil, count == 100)
             }
             defaults.set(false, forKey: AnnualRecap.preferenceKey)
-            XCTAssertNil(offer(child))
+            XCTAssertNil(offer(child, loans: [returned, loan]))
         }
 
         func testClipAndAndroidOpenSameTicket() throws {

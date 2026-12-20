@@ -12,10 +12,10 @@
         // 受け取り履歴は判定に使わず、その都度、今の貸出記録を確認する。
         static func offer(
             child: User?, loans: @autoclosure () -> [Loan], message: String,
-            milestone: String? = nil, hasRemainingLoans: Bool = false,
+            milestone: String? = nil,
             at date: Date = .now, defaults: UserDefaults = .standard
         ) -> Self? {
-            guard !hasRemainingLoans, AnnualRecap.canDistribute(at: date, defaults: defaults),
+            guard AnnualRecap.canDistribute(at: date, defaults: defaults),
                 let child, child.userType == .child
             else { return nil }
             let recap = AnnualRecap(childID: child.id, loans: loans(), at: date)
