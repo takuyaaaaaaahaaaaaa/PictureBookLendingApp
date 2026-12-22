@@ -70,8 +70,10 @@
                 users: [child, sibling, guardian], groups: [group], loans: [returned], at: now)
             XCTAssertEqual(sections.map(\.title), [group.name])
             XCTAssertEqual(sections.first?.rows.map(\.id), [child.id])
-            XCTAssertTrue(RecapListContainerView.sections(
-                users: [guardian, sibling], groups: [group], loans: [returned], at: now).isEmpty)
+            XCTAssertTrue(
+                RecapListContainerView.sections(
+                    users: [guardian, sibling], groups: [group], loans: [returned], at: now
+                ).isEmpty)
         }
 
         func testClipAndAndroidOpenSameTicket() throws {

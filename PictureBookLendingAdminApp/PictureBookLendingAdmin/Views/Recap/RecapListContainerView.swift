@@ -54,10 +54,13 @@
             }
         }
 
-        static func sections(users: [User], groups: [ClassGroup], loans: [Loan], at date: Date = .now)
+        static func sections(
+            users: [User], groups: [ClassGroup], loans: [Loan], at date: Date = .now
+        )
             -> [BorrowerListSection]
         {
-            let ids = AnnualRecap.eligibleChildIDs(loans: loans, maxBooks: Ticket.maxBooks, at: date)
+            let ids = AnnualRecap.eligibleChildIDs(
+                loans: loans, maxBooks: Ticket.maxBooks, at: date)
             let children = users.filter { $0.userType == .child && ids.contains($0.id) }
             let grouped = Dictionary(grouping: children, by: \.classGroupId)
             let order = groups.map(\.id)
@@ -65,7 +68,8 @@
             return (order + grouped.keys.filter { names[$0] == nil }).compactMap { id in
                 guard let members = grouped[id] else { return nil }
                 let rows = members.sorted { $0.name < $1.name }.map {
-                    BorrowerRowDisplay(id: $0.id, name: $0.name, isGuardian: false, isOverdue: false)
+                    BorrowerRowDisplay(
+                        id: $0.id, name: $0.name, isGuardian: false, isOverdue: false)
                 }
                 return BorrowerListSection(id: id, title: names[id] ?? "未分類", rows: rows)
             }
