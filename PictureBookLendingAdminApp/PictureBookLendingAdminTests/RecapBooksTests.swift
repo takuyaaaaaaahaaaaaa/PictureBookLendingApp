@@ -56,6 +56,24 @@
             XCTAssertNil(offer(child, loans: [returned, loan]))
         }
 
+        @MainActor
+        func testRecapListUsesReturnedLoansAndOriginalGuardianLink() throws {
+            let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-15T00:00:00Z"))
+            let group = ClassGroup(name: "つぼみ", ageGroup: .age(2), year: 2026)
+            let child = User(name: "さくら", classGroupId: group.id)
+            let sibling = User(name: child.name, classGroupId: group.id)
+            let guardian = User(
+                name: "保護者", classGroupId: group.id, userType: .guardian(relatedChildId: child.id))
+            let returned = Loan(
+                bookId: UUID(), user: guardian, loanDate: now, dueDate: now, returnedDate: now)
+            let sections = RecapListContainerView.sections(
+                users: [child, sibling, guardian], groups: [group], loans: [returned], at: now)
+            XCTAssertEqual(sections.map(\.title), [group.name])
+            XCTAssertEqual(sections.first?.rows.map(\.id), [child.id])
+            XCTAssertTrue(RecapListContainerView.sections(
+                users: [guardian, sibling], groups: [group], loans: [returned], at: now).isEmpty)
+        }
+
         func testClipAndAndroidOpenSameTicket() throws {
             let ticket = Ticket()
             for page in [Ticket.landingPage, Ticket.clipPage] {

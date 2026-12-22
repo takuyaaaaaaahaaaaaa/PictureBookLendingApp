@@ -7,6 +7,7 @@ import SwiftUI
 ///
 /// タブベースのナビゲーション構造を提供し、以下の主要機能へのアクセスを提供します：
 /// - 貸出 - 図書一覧から貸出操作を行う（既定タブ）
+/// - 今年の絵本まとめ - 12月の配布期間中に園児を選んで受け取る（iOS）
 /// - 返却 - 貸出中の利用者一覧から返却操作を行う
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -18,6 +19,14 @@ struct ContentView: View {
     // 選択中のタブを管理（DEBUG/リリースとも貸出タブを初期表示）
     @State private var selectedTab = 0
 
+    #if os(iOS)
+        @AppStorage(AnnualRecap.preferenceKey) private var recapEnabled = false
+        @State private var recapDate = Date.now
+        private var showsRecap: Bool {
+            AnnualRecap.isAvailable(enabled: recapEnabled, at: recapDate)
+        }
+    #endif
+
     var body: some View {
         TabView(selection: $selectedTab) {
             // 貸出タブ（左＝旧アプリで図書一覧が左だった並びに合わせる・オーナー決定。
@@ -28,6 +37,13 @@ struct ContentView: View {
             Tab("返却", systemImage: "arrow.uturn.backward.circle", value: 1) {
                 ReturnListContainerView()
             }
+            #if os(iOS)
+                if showsRecap {
+                    Tab("今年の絵本まとめ", systemImage: "gift.fill", value: 3) {
+                        RecapListContainerView()
+                    }
+                }
+            #endif
             #if DEBUG
                 Tab("カタログ", systemImage: "square.grid.2x2", value: 2) {
                     NavigationStack {
@@ -36,6 +52,16 @@ struct ContentView: View {
                 }
             #endif
         }
+        #if os(iOS)
+            .onChange(of: showsRecap) {
+                if !showsRecap && selectedTab == 3 { selectedTab = 0 }
+            }
+            .task(id: recapDate) {
+                let boundary = AnnualRecap.nextMonth(after: recapDate)
+                try? await Task.sleep(for: .seconds(max(0, boundary.timeIntervalSinceNow)))
+                if !Task.isCancelled { recapDate = .now }
+            }
+        #endif
         // 各Modelは配列をキャッシュするため、他画面での変更に自動では気づかない。
         // 画面ごとに個別のrefreshを当て続けると付け忘れによる古いデータ表示バグが起きやすいので、
         // タブルートで全Modelを一括リフレッシュする（500冊/200ユーザ規模では全refreshも一瞬）。
@@ -61,6 +87,9 @@ struct ContentView: View {
     }
 
     private func refreshAllModels() {
+        #if os(iOS)
+            recapDate = .now
+        #endif
         bookModel.refreshBooks()
         userModel.refreshUsers()
         loanModel.refreshLoans()

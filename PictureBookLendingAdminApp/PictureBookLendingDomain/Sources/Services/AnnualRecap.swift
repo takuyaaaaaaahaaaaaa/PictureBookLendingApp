@@ -20,17 +20,38 @@ public struct AnnualRecap: Sendable {
         enabled && calendar.component(.month, from: date) == 12
     }
 
+    public static func nextMonth(after date: Date) -> Date {
+        calendar.dateInterval(of: .month, for: date)!.end
+    }
+
+    private static func childID(for loan: Loan, in period: ClosedRange<Date>) -> UUID? {
+        guard period.contains(loan.loanDate) else { return nil }
+        switch loan.user.userType {
+        case .child: return loan.user.id
+        case .guardian(let linkedChild): return linkedChild
+        }
+    }
+
+    // 一覧では園児ごとに全履歴を並べ替えず、一度の走査で種類数を集計する。
+    public static func eligibleChildIDs(
+        loans: [Loan], maxBooks: Int, at date: Date = .now
+    ) -> Set<UUID> {
+        let period = calendar.dateInterval(of: .year, for: date)!.start...date
+        var books: [UUID: Set<UUID>] = [:]
+        for loan in loans {
+            if let id = childID(for: loan, in: period) {
+                books[id, default: []].insert(loan.bookId)
+            }
+        }
+        return Set(books.compactMap { $0.value.count <= maxBooks ? $0.key : nil })
+    }
+
     public init(childID: UUID, loans: [Loan], at date: Date = .now) {
         let calendar = Self.calendar
-        let start = calendar.dateInterval(of: .year, for: date)!.start
+        let period = calendar.dateInterval(of: .year, for: date)!.start...date
         year = calendar.component(.year, from: date)
-        let history = loans.filter { loan in
-            guard start <= loan.loanDate, loan.loanDate <= date else { return false }
-            switch loan.user.userType {
-            case .child: return loan.user.id == childID
-            case .guardian(let linkedChild): return linkedChild == childID
-            }
-        }.sorted { $0.loanDate < $1.loanDate }
+        let history = loans.filter { Self.childID(for: $0, in: period) == childID }
+            .sorted { $0.loanDate < $1.loanDate }
 
         var order: [UUID] = []
         var days: [UUID: [Int]] = [:]

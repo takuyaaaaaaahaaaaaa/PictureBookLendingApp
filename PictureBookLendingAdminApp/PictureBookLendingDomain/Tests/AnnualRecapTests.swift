@@ -19,6 +19,22 @@ final class AnnualRecapTests: XCTestCase {
         }
     }
 
+    func testEligibleChildrenCountDistinctBooksWithinTokyoYear() throws {
+        let now = try date("2026-12-01T00:00:00")
+        XCTAssertEqual(AnnualRecap.nextMonth(after: now), try date("2027-01-01T00:00:00"))
+        let child = User(name: "園児", classGroupId: UUID())
+        func loan(_ day: Date) -> Loan {
+            Loan(bookId: UUID(), user: child, loanDate: day, dueDate: day)
+        }
+        let excluded = [loan(try date("2025-12-31T23:59:59")), loan(now.addingTimeInterval(1))]
+        let first = loan(try date("2026-01-01T00:00:00"))
+        let history = excluded + [first, first]
+        XCTAssertTrue(AnnualRecap.eligibleChildIDs(loans: excluded, maxBooks: 1, at: now).isEmpty)
+        XCTAssertEqual(AnnualRecap.eligibleChildIDs(loans: history, maxBooks: 1, at: now), [child.id])
+        XCTAssertTrue(AnnualRecap.eligibleChildIDs(
+            loans: history + [loan(now)], maxBooks: 1, at: now).isEmpty)
+    }
+
     func testChronologicalFamilyHistoryAndReissue() throws {
         let a = User(name: "さくら", classGroupId: UUID())
         let b = User(name: a.name, classGroupId: a.classGroupId)
