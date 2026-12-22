@@ -24,13 +24,20 @@
                     onSelect: { row in child = users.findUserById(row.id) }
                 ) {
                     if !sections.isEmpty {
-                        Label {
-                            Text("お子さまの名前を選んでください")
-                                .font(.headline)
-                        } icon: {
-                            Image(systemName: "gift.fill")
-                                .foregroundStyle(.orange)
+                        VStack(spacing: 5) {
+                            Label {
+                                Text("今年借りた絵本を、一年の思い出にまとめました。")
+                                    .font(.headline)
+                            } icon: {
+                                Image(systemName: "gift.fill")
+                                    .foregroundStyle(.orange)
+                            }
+                            Text("お子さまの名前を選んで、スマホで受け取ってください。")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
                         }
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
                         .padding(.vertical, 12)
                     }
                 }
