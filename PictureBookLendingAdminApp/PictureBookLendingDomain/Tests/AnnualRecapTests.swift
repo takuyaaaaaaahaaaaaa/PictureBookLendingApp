@@ -30,9 +30,12 @@ final class AnnualRecapTests: XCTestCase {
         let first = loan(try date("2026-01-01T00:00:00"))
         let history = excluded + [first, first]
         XCTAssertTrue(AnnualRecap.eligibleChildIDs(loans: excluded, maxBooks: 1, at: now).isEmpty)
-        XCTAssertEqual(AnnualRecap.eligibleChildIDs(loans: history, maxBooks: 1, at: now), [child.id])
-        XCTAssertTrue(AnnualRecap.eligibleChildIDs(
-            loans: history + [loan(now)], maxBooks: 1, at: now).isEmpty)
+        XCTAssertEqual(
+            AnnualRecap.eligibleChildIDs(loans: history, maxBooks: 1, at: now), [child.id])
+        XCTAssertTrue(
+            AnnualRecap.eligibleChildIDs(
+                loans: history + [loan(now)], maxBooks: 1, at: now
+            ).isEmpty)
     }
 
     func testChronologicalFamilyHistoryAndReissue() throws {
