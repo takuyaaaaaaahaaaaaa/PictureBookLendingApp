@@ -40,7 +40,7 @@ body { margin:0; background:#faf6ec }
 #book-gift .scroll-track { display:none;position:absolute;right:-10px;inset-block:0;width:4px;background:#71512b22;border-radius:5px;pointer-events:none }
 #book-gift [data-step="1"] .scroll-track { display:block }
 #book-gift .scroll-track div { position:absolute;width:100%;background:#926635;border-radius:5px }
-#book-gift .books { display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:calc(100% / 3);height:100%;justify-items:center }
+#book-gift .books { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:calc(100% / 3);height:100%;justify-items:center }
 #book-gift .books .jacket { position:relative;height:calc(100% - 13px);align-self:start;top:3px }
 #book-gift .books .picked { z-index:3;transform:translate(var(--dx),var(--dy)) scale(var(--zoom));transition:transform .52s cubic-bezier(.2,.72,.19,1);box-shadow:0 10px 16px #4f2a154f }
 #book-gift .focused .jacket:not(.picked),#book-gift .focused .shelves { opacity:.24;filter:blur(1px) }
@@ -167,7 +167,7 @@ body { margin:0; background:#faf6ec }
 #book-gift .books .picked { box-shadow:none }
 #book-gift .focused { overflow:hidden }
 #book-gift .books .jacket.pending { visibility:hidden }
-#book-gift .stage.few .books { grid-template-columns:repeat(var(--count),1fr);grid-auto-rows:100%;align-items:center }
+#book-gift .stage.few .books { grid-template-columns:repeat(var(--count),minmax(0,1fr));grid-auto-rows:100%;align-items:center }
 #book-gift .stage.few .jacket { align-self:center;height:auto;width:90%;max-height:91%;top:0 }
 #book-gift .stage.few .rail { display:none }
 #book-gift .moment p { overflow-wrap:anywhere }
