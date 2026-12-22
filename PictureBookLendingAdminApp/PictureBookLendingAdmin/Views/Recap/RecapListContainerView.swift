@@ -23,8 +23,8 @@
                     showsDisclosureIndicator: false,
                     onSelect: { row in child = users.findUserById(row.id) }
                 ) {
-                    if !sections.isEmpty {
-                        VStack(spacing: 5) {
+                    VStack(spacing: 5) {
+                        if !sections.isEmpty {
                             Label {
                                 Text("今年借りた絵本を、一年の思い出にまとめました。")
                                     .font(.headline)
@@ -36,10 +36,12 @@
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal)
-                        .padding(.vertical, 12)
+                        Label("受け取りは12月31日まで", systemImage: "calendar")
+                            .font(.subheadline.weight(.semibold))
                     }
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal)
+                    .padding(.vertical, 12)
                 }
                 .navigationTitle("今年の絵本まとめ")
                 .navigationBarTitleDisplayMode(.inline)
