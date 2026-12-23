@@ -295,7 +295,10 @@
             guard AnnualRecap.canDistribute(), child.userType == .child else {
                 return finish()
             }
-            let recap = AnnualRecap(childID: child.id, loans: loans.getAllLoans())
+            let catalog = Dictionary(
+                books.books.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })
+            let recap = AnnualRecap(
+                childID: child.id, loans: loans.getAllLoans(), catalog: Set(catalog.keys))
             guard !recap.entries.isEmpty else {
                 issue = "今年の貸出記録はありません。"
                 return
@@ -304,8 +307,6 @@
                 issue = "\(Ticket.maxBooks)種類までの絵本を送信できます。"
                 return
             }
-            let catalog = Dictionary(
-                books.books.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })
             do {
                 let items = try await RecapBooks.prepare(
                     recap, catalog: catalog,

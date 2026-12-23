@@ -38,6 +38,49 @@ final class AnnualRecapTests: XCTestCase {
             ).isEmpty)
     }
 
+    func testRankingCountsDistinctChildrenAndKeepsTies() throws {
+        let now = try date("2026-12-10T12:00:00")
+        let children = (1...3).map { User(name: "園児\($0)", classGroupId: UUID()) }
+        let parent = User(
+            name: "保護者", classGroupId: UUID(), userType: .guardian(relatedChildId: children[0].id))
+        let (a, b, c, single, deleted) = (UUID(), UUID(), UUID(), UUID(), UUID())
+        func loan(_ id: UUID, _ user: User, _ offset: Double = 0) -> Loan {
+            Loan(bookId: id, user: user, loanDate: now.addingTimeInterval(offset), dueDate: now)
+        }
+        let loans =
+            children.flatMap { [loan(a, $0), loan(deleted, $0)] } + [
+                loan(b, children[0]), loan(b, parent), loan(b, children[1]),
+                loan(c, children[1]), loan(c, children[2]), loan(single, parent),
+                loan(single, children[0]), loan(single, children[1], 1),
+                loan(single, children[2], -366 * 86400), loan(a, parent),
+            ]
+        let recap = AnnualRecap(
+            childID: children[0].id, loans: loans, at: now, catalog: [a, b, c, single])
+        XCTAssertEqual(recap.popularBooks.map(\.rank), [1, 2, 2])
+        XCTAssertEqual(recap.popularBooks.first?.bookID, a)
+        XCTAssertEqual(Set(recap.popularBooks.map(\.bookID)), [a, b, c])
+        XCTAssertEqual(recap.latestBookID, a)
+    }
+
+    func testRankingLimitsTiedBooksToTwentyInStableOrder() throws {
+        let now = try date("2026-12-10T12:00:00")
+        let children = (1...3).map { User(name: "園児\($0)", classGroupId: UUID()) }
+        let ids = (1...23).map { _ in UUID() }
+        let loans = ids.enumerated().flatMap { index, id in
+            children.prefix(index < 3 ? 3 : 2).map {
+                Loan(bookId: id, user: $0, loanDate: now, dueDate: now)
+            }
+        }
+        func ranking(_ history: [Loan]) -> [AnnualRecap.PopularBook] {
+            AnnualRecap(
+                childID: children[0].id, loans: history, at: now, catalog: Set(ids)
+            ).popularBooks
+        }
+        let result = ranking(loans)
+        XCTAssertEqual(result.map(\.rank), [1, 1, 1] + Array(repeating: 4, count: 17))
+        XCTAssertEqual(result.map(\.bookID), ranking(loans.reversed()).map(\.bookID))
+    }
+
     func testChronologicalFamilyHistoryAndReissue() throws {
         let a = User(name: "さくら", classGroupId: UUID())
         let b = User(name: a.name, classGroupId: a.classGroupId)

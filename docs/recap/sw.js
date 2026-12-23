@@ -1,5 +1,5 @@
 // Cache the receiver only. Books live in IndexedDB, never in the HTTP cache.
-const cacheName = 'ehon-lending-recap-f06d0af78950'
+const cacheName = 'ehon-lending-recap-661cd0432a80'
 const files = ['./', './receive.js', './transfer.js', './library.js', './player.js',
   './Story/index.html', './Story/pdf.js', './Story/story.js']
   .map(path => new URL(path, self.registration.scope).href)

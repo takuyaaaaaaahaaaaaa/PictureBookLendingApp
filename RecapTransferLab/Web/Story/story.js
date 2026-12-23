@@ -24,10 +24,50 @@
     const node = document.createElement('div')
     node.className = 'jacket'
     const image = new Image()
+    image.draggable = false
     image.alt = title(book)
     image.src = 'data:image/' + (book.cover.startsWith('UklG') ? 'webp' : 'jpeg') + ';base64,' + book.cover
     node.append(image)
     return node
+  }
+
+  const ranking = find('.ranking')
+  const podium = find('.podium')
+  const moreBooks = find('.more-books')
+  moreBooks.onclick = () => ranking.scrollTo({
+    top: moreBooks.offsetTop + moreBooks.offsetHeight,
+    behavior: reduced.matches ? 'instant' : 'smooth'
+  })
+
+  function showRanking(items) {
+    const others = find('.other-books')
+    for (const [index, entry] of items.entries()) {
+      const borrowed = shelf.find(book => book.id === entry.shelfID)
+      const book = borrowed || entry
+      if (!book.cover) continue
+      const place = document.createElement('div')
+      const label = document.createElement('strong')
+      label.textContent = entry.rank + '位'
+      if (index < 3) {
+        place.className = 'place'
+        place.dataset.rank = entry.rank
+        place.style.animationDelay = (items[Math.min(2,items.length-1)].rank - entry.rank)*.4 + 's'
+        place.append(cover(book), label)
+        podium.append(place)
+      } else {
+        place.className = 'rank-row'
+        const name = document.createElement('div')
+        name.textContent = title(book)
+        place.append(label, cover(book), name)
+        others.append(place)
+      }
+      if (borrowed) {
+        const ribbon = document.createElement('span')
+        ribbon.innerHTML = 'あなたも<em><ruby>借<rt>か</rt></ruby>りたね！</em>'
+        place.prepend(ribbon)
+      }
+    }
+    moreBooks.hidden = !others.childElementCount
   }
 
   function longestStreak(weeks) {
@@ -81,6 +121,7 @@
       const latest = date(latestDay)
       moment([latestBook], '<b>'+(latest.getUTCMonth()+1)+'</b>月<b>'+latest.getUTCDate()+'</b>日', 'いちばん最近借りた絵本だよ。')
     }
+    showRanking(shelf.find(book => book.ranking)?.ranking || [])
     find('.amount').textContent = loans
     find('.award').append(find('.plaque').cloneNode(true))
     for (let i=0; i<total; i+=25) {
@@ -295,7 +336,8 @@
   }
 
   function show(target) {
-    if (root.hidden || target < 0 || target > 4) return
+    const last = podium.childElementCount ? 5 : 4
+    if (root.hidden || target < 0 || target > last) return
     if (target >= 2 && received !== total) return
     const old = step
     clearTimeout(timer)
@@ -307,8 +349,10 @@
     paper.style.visibility = step >= 3 ? 'hidden' : 'visible'
     paper.inert = step === 0 || step >= 3
     find('.memories').hidden = step !== 3
-    find('.last').hidden = step !== 4
-    find('footer').textContent = step===0 ? '←　左にスワイプ' : '● '.repeat(step+1)+'○ '.repeat(4-step)
+    find('.popular').hidden = step !== 4 || step === last
+    if (step === 4 && old === 3) ranking.scrollTop = 0
+    find('.last').hidden = step !== last
+    find('footer').textContent = step===0 ? '←　左にスワイプ' : '● '.repeat(step+1)+'○ '.repeat(last-step)
     if (step === 1) {
       find('.paper h2').innerHTML = heading
       if (old === 0) {
@@ -330,7 +374,7 @@
       favorite.classList.add('picked')
       celebrateFavorite()
     }
-    if (step === 4) fireworks()
+    if (step === last) fireworks()
   }
 
   const save = find('.save')
@@ -371,31 +415,32 @@
   let origin;
   reader.onpointerdown = event => {
     if (!event.isPrimary || event.target.closest('button')) return;
-    const inShelf = step === 1 && stage.contains(event.target);
+    const scroller = event.target.closest('.ranking, [data-step="1"] .stage');
     if (event.pointerType !== 'touch') reader.setPointerCapture(event.pointerId);
-    origin = {pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY,inShelf,top:stage.scrollTop};
+    origin = {pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY,scroller,top:scroller?.scrollTop};
   };
   reader.onpointermove = event => {
-    if (!origin?.inShelf || origin.pointerId !== event.pointerId || event.pointerType === 'touch') return;
+    if (!origin?.scroller || origin.pointerId !== event.pointerId || event.pointerType === 'touch') return;
     const dx = event.clientX-origin.clientX;
     const dy = event.clientY-origin.clientY;
-    if (!stage.classList.contains('dragging')) {
+    if (!origin.dragging) {
       if (Math.abs(dy)<6 || Math.abs(dy)<=Math.abs(dx)) return;
       pauseForBrowsing();
-      stage.classList.add('dragging');
+      origin.dragging = true;
+      origin.scroller.classList.add('dragging');
     }
-    stage.scrollTop = origin.top-dy;
+    origin.scroller.scrollTop = origin.top-dy;
   };
   function endGesture() {
+    origin?.scroller?.classList.remove('dragging');
     origin = null;
-    stage.classList.remove('dragging');
   }
   reader.onpointercancel = endGesture;
   reader.onpointerup = event => {
     if (!origin || origin.pointerId !== event.pointerId) return;
     const dx = event.clientX-origin.clientX;
     const dy = event.clientY-origin.clientY;
-    const dragged = stage.classList.contains('dragging');
+    const dragged = origin.dragging;
     endGesture();
     if (dragged) return;
     if (Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)*1.25) {

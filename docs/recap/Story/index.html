@@ -41,7 +41,7 @@
 #book-gift .shelf-frame { position:relative }
 #book-gift [data-step="1"] .stage { overflow-y:auto;touch-action:pan-y;cursor:grab }
 #book-gift .stage::-webkit-scrollbar { display:none }
-#book-gift .stage.dragging { cursor:grabbing }
+#book-gift .dragging { cursor:grabbing }
 #book-gift .scroll-track { display:none;position:absolute;right:-10px;inset-block:0;width:4px;background:#71512b22;border-radius:5px;pointer-events:none }
 #book-gift [data-step="1"] .scroll-track { display:block }
 #book-gift .scroll-track div { position:absolute;width:100%;background:#926635;border-radius:5px }
@@ -212,6 +212,40 @@
 @media screen and (min-width:600px) {
   #book-gift .favorite-question p { font-size:clamp(22px,3.8cqw,30px) }
 }
+
+#book-gift .popular { position:absolute;inset:0 0 auto;display:flex;flex-direction:column;padding-inline:4% }
+#book-gift .popular p { margin-top:14px;font-size:clamp(12px,3.6cqw,16px) }
+#book-gift .ranking { position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin }
+#book-gift .podium { height:100%;display:flex;align-items:end;justify-content:center;gap:1%;padding-bottom:6%;container-type:size }
+#book-gift .place { width:32%;display:grid;justify-items:center;align-items:end;gap:8px;animation:award-book .46s ease-out both }
+#book-gift .place:nth-child(2):not(:last-child) { order:-1 }
+#book-gift .place .jacket { position:relative;width:min(94%,30cqh);aspect-ratio:4/5 }
+#book-gift .place img { object-position:center bottom }
+#book-gift .ranking:has(.rank-row) .podium { height:calc(100% - 46px);padding-bottom:5px }
+#book-gift .more-books { width:100%;color:#235246;font-weight:600;letter-spacing:.07em }
+#book-gift .rank-row { display:grid;grid-template-columns:12% 21% 1fr;column-gap:4%;align-items:center;
+  border-top:1px solid #b187484d;padding:12px 3%;text-align:left }
+#book-gift .rank-row strong { grid-area:1/1/3/2;text-align:center;font-size:clamp(13px,4cqw,17px);color:#855420 }
+#book-gift .rank-row .jacket { grid-area:1/2/3/3;position:relative;width:100%;aspect-ratio:4/5 }
+#book-gift .rank-row div:last-child { grid-area:1/3;align-self:end;overflow-wrap:anywhere;font-size:clamp(14px,4.3cqw,18px);line-height:1.5 }
+#book-gift .rank-row:not(:has(span)) div:last-child { grid-row:1/3;align-self:center }
+#book-gift .rank-row span { grid-area:2/3;justify-self:start;align-self:start;margin-top:5px }
+#book-gift .ranking em { display:inline-block;font-style:normal }
+#book-gift .ranking span { background:#225349;color:#fff6d9;border-radius:4px;padding:4px 2px;font-size:clamp(11px,2.9cqw,14px);line-height:1.4;text-wrap:balance }
+#book-gift .place strong { width:100%;display:grid;place-items:center;height:18cqh;border-radius:5px 5px 1px 1px;
+  font:700 clamp(18px,7cqw,30px) Georgia,serif;color:#673f20;background:linear-gradient(110deg,#d69969,#f5cdab,#d99665);box-shadow:inset 0 3px #fffa,0 3px #905834 }
+#book-gift .place[data-rank="2"] strong { height:23cqh;background:linear-gradient(110deg,#b2bec5,#f6f7f5,#bdccd4);color:#405260;box-shadow:inset 0 3px #fffa,0 3px #758289 }
+#book-gift .place[data-rank="1"] strong { height:29cqh;background:linear-gradient(110deg,#e5ae4c,#ffe8a5,#e7b553);box-shadow:inset 0 3px #fffa,0 3px #a36a25 }
+@keyframes award-book { from { opacity:0;transform:translateY(12px) } }
+@media screen and (min-width:600px) {
+  #book-gift .popular { padding:8px 6%;display:grid;grid-template-columns:40% 60%;grid-template-rows:1fr auto 1fr }
+  #book-gift .popular .year { align-self:end }
+  #book-gift .popular h2 { font-size:clamp(18px,3.1cqw,26px) }
+  #book-gift .popular p { font-size:clamp(12px,1.8cqw,15px) }
+  #book-gift .place .jacket { width:min(94%,32cqh) }
+  #book-gift .ranking { grid-area:1/2/4/3 }
+  #book-gift .podium { padding-bottom:8px }
+}
 </style>
 <div id="waiting" role="status"><div class="little-book" aria-hidden="true">✦</div><p>おもいでを あつめているよ</p><span aria-hidden="true">●　●　●</span></div>
 <div hidden id="book-gift" class="viz-dotted-background">
@@ -243,6 +277,16 @@
       <div class="year">✦　<span class="recap-year">2026</span>　✦</div>
       <h2><ruby>絵本<rt>えほん</rt></ruby>と<ruby>過<rt>す</rt></ruby>ごした<ruby>一年<rt>いちねん</rt></ruby></h2>
       <div class="moments"></div>
+    </section>
+    <section class="popular" hidden>
+      <div class="year">✦　<span class="recap-year">2026</span>　✦</div>
+      <h2>みんなに<ruby>人気<rt>にんき</rt></ruby>の<ruby>絵本<rt>えほん</rt></ruby></h2>
+      <p><ruby>園<rt>えん</rt></ruby>で<ruby>借<rt>か</rt></ruby>りた<ruby>人<rt>ひと</rt></ruby>が<ruby>多<rt>おお</rt></ruby>い<ruby>順<rt>じゅん</rt></ruby>だよ。</p>
+      <div class="ranking" role="region" aria-label="人気の絵本。上下にスクロールできます" tabindex="0">
+        <div class="podium"></div>
+        <button type="button" class="more-books" hidden>↓　つづきを<ruby>見<rt>み</rt></ruby>る</button>
+        <div class="other-books"></div>
+      </div>
     </section>
     <section class="last" hidden>
       <div class="plaque">
