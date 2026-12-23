@@ -18,7 +18,7 @@
   const title = book => book.title || 'えほん ' + book.id
   let year = 2026, recipient = ''
   let step = 0, total = 0, received = 0, available = 0, cursor = 0
-  let sparkFrame, timer, favorite, questionAnimation
+  let sparkFrame, timer, favorite
 
   function cover(book) {
     const node = document.createElement('div')
@@ -248,16 +248,12 @@
     }
     sparkFrame = requestAnimationFrame(draw);
   }
-  function dismissQuestion() {
-    question.hidden = true
-    paper.inert = false
-    questionAnimation?.cancel()
-    questionAnimation = null
-  }
+  find('.question-hint').onclick = () => navigate(1)
 
   function navigate(direction) {
     if (!question.hidden) {
-      dismissQuestion()
+      question.hidden = true
+      paper.inert = false
       if (direction > 0) show(2)
       return
     }
@@ -268,15 +264,6 @@
       find('.question-first').hidden = repeats
       paper.inert = true
       question.hidden = false
-      const animation = question.animate([
-        {opacity:0}, {opacity:1,offset:.18}, {opacity:1,offset:.82}, {opacity:0}
-      ], {duration:1500})
-      questionAnimation = animation
-      animation.finished.then(() => {
-        if (questionAnimation !== animation) return
-        dismissQuestion()
-        show(2)
-      }, () => {})
       return
     }
     show(step+direction)
@@ -389,7 +376,8 @@
     if (Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)*1.25) {
       navigate(dx<0?1:-1);
     } else if (Math.hypot(dx,dy)<9) {
-      if (step === 1 && received === total && cursor < available) skip();
+      if (!question.hidden) navigate(1);
+      else if (step === 1 && received === total && cursor < available) skip();
       else if (step === 0) show(1);
       else navigate(event.clientX-reader.getBoundingClientRect().left < reader.clientWidth/2 ? -1 : 1);
     }

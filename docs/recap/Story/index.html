@@ -203,8 +203,11 @@
 #book-gift .preparing progress { width:60%;height:8px;accent-color:#24574b }
 #book-gift .shelf-frame:has(.preparing:not([hidden])) :is(.stage,.scroll-track) { visibility:hidden!important }
 
+#book-gift .question-hint { justify-self:center;margin-top:20px;color:#fff8e7;letter-spacing:.08em;
+  text-shadow:0 1px 4px #000;animation:question-pulse 1.3s ease-in-out infinite alternate }
+@keyframes question-pulse { to { opacity:.7 } }
 #book-gift .favorite-question { position:absolute;inset:0;z-index:5;display:grid;place-content:center;text-align:center;
-  padding:28px;background:#000a;color:#ffe7af;text-shadow:0 2px 8px #000a }
+  animation:gift-note-in .27s ease-out;padding:28px 5cqw;background:#000a;color:#ffe7af;text-shadow:0 2px 8px #000a }
 #book-gift .favorite-question p { font:600 clamp(19px,6.2cqw,28px)/1.85 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.04em }
 @media screen and (min-width:600px) {
   #book-gift .favorite-question p { font-size:clamp(22px,3.8cqw,30px) }
@@ -261,13 +264,14 @@
     <div class="favorite-question" role="status" hidden>
       <p class="question-repeat"><ruby>一番<rt>いちばん</rt></ruby>たくさん<br><ruby>借<rt>か</rt></ruby>りた<ruby>絵本<rt>えほん</rt></ruby>は、なにかな？</p>
       <p class="question-first"><ruby>今年<rt>ことし</rt></ruby>さいしょに<br><ruby>借<rt>か</rt></ruby>りた<ruby>絵本<rt>えほん</rt></ruby>は、なにかな？</p>
+      <button type="button" class="question-hint">タップしてみよう <span aria-hidden="true">✦</span></button>
     </div>
     <footer aria-live="polite"></footer>
   </article>
   <div class="proof" hidden>
     <div class="certificate">
       <div class="award"></div>
-      
+
       <p class="wish">これからも、すてきな<ruby>絵本<rt>えほん</rt></ruby>に<ruby>出会<rt>であ</rt></ruby>えますように。</p>
     </div>
   </div>
