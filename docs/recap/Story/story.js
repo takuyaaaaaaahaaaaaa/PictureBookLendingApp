@@ -9,6 +9,7 @@
   const progress = find('.preparing progress')
   const books = find('.books')
   const crackers = find('.crackers')
+  const question = find('.favorite-question')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const shelf = []
   const featured = []
@@ -17,7 +18,7 @@
   const title = book => book.title || 'えほん ' + book.id
   let year = 2026, recipient = ''
   let step = 0, total = 0, received = 0, available = 0, cursor = 0
-  let sparkFrame, timer, favorite
+  let sparkFrame, timer, favorite, questionAnimation
 
   function cover(book) {
     const node = document.createElement('div')
@@ -247,6 +248,40 @@
     }
     sparkFrame = requestAnimationFrame(draw);
   }
+  function dismissQuestion() {
+    question.hidden = true
+    paper.inert = false
+    questionAnimation?.cancel()
+    questionAnimation = null
+  }
+
+  function navigate(direction) {
+    if (!question.hidden) {
+      dismissQuestion()
+      if (direction > 0) show(2)
+      return
+    }
+    if (step === 1 && direction > 0 && received === total && !reduced.matches) {
+      skip()
+      const repeats = count(featured[0]) > 1
+      find('.question-repeat').hidden = !repeats
+      find('.question-first').hidden = repeats
+      paper.inert = true
+      question.hidden = false
+      const animation = question.animate([
+        {opacity:0}, {opacity:1,offset:.18}, {opacity:1,offset:.82}, {opacity:0}
+      ], {duration:1500})
+      questionAnimation = animation
+      animation.finished.then(() => {
+        if (questionAnimation !== animation) return
+        dismissQuestion()
+        show(2)
+      }, () => {})
+      return
+    }
+    show(step+direction)
+  }
+
   function show(target) {
     if (root.hidden || target < 0 || target > 4) return
     if (target >= 2 && received !== total) return
@@ -352,17 +387,17 @@
     endGesture();
     if (dragged) return;
     if (Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)*1.25) {
-      show(step+(dx<0?1:-1));
+      navigate(dx<0?1:-1);
     } else if (Math.hypot(dx,dy)<9) {
       if (step === 1 && received === total && cursor < available) skip();
       else if (step === 0) show(1);
-      else show(step+(event.clientX-reader.getBoundingClientRect().left < reader.clientWidth/2 ? -1 : 1));
+      else navigate(event.clientX-reader.getBoundingClientRect().left < reader.clientWidth/2 ? -1 : 1);
     }
   };
   document.addEventListener('keydown',event => {
     if (root.hidden) return;
-    if (event.key === 'ArrowRight') show(step+1);
-    if (event.key === 'ArrowLeft') show(step-1);
+    if (event.key === 'ArrowRight') navigate(1);
+    if (event.key === 'ArrowLeft') navigate(-1);
   });
 
 })()

@@ -197,3 +197,10 @@ body { margin:0; background:#faf6ec }
 #book-gift .preparing .little-book { width:68px;height:92px;background:#204c43;color:#ffe6ad;font-size:24px }
 #book-gift .preparing progress { width:60%;height:8px;accent-color:#24574b }
 #book-gift .shelf-frame:has(.preparing:not([hidden])) :is(.stage,.scroll-track) { visibility:hidden!important }
+
+#book-gift .favorite-question { position:absolute;inset:0;z-index:5;display:grid;place-content:center;text-align:center;
+  padding:28px;background:#000a;color:#ffe7af;text-shadow:0 2px 8px #000a }
+#book-gift .favorite-question p { font:600 clamp(19px,6.2cqw,28px)/1.85 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.04em }
+@media screen and (min-width:600px) {
+  #book-gift .favorite-question p { font-size:clamp(22px,3.8cqw,30px) }
+}
