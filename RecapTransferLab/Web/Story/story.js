@@ -9,6 +9,7 @@
   const progress = find('.preparing progress')
   const books = find('.books')
   const crackers = find('.crackers')
+  const question = find('.favorite-question')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const shelf = []
   const featured = []
@@ -23,19 +24,80 @@
     const node = document.createElement('div')
     node.className = 'jacket'
     const image = new Image()
+    image.draggable = false
     image.alt = title(book)
     image.src = 'data:image/' + (book.cover.startsWith('UklG') ? 'webp' : 'jpeg') + ';base64,' + book.cover
     node.append(image)
     return node
   }
 
+  const ranking = find('.ranking')
+  const podium = find('.podium')
+  const moreBooks = find('.more-books')
+  moreBooks.onclick = () => ranking.scrollTo({
+    top: moreBooks.offsetTop + moreBooks.offsetHeight,
+    behavior: reduced.matches ? 'instant' : 'smooth'
+  })
+
+  function showRanking(items) {
+    const others = find('.other-books')
+    for (const [index, entry] of items.entries()) {
+      const borrowed = shelf.find(book => book.id === entry.shelfID)
+      const book = borrowed || entry
+      if (!book.cover) continue
+      const place = document.createElement('div')
+      const label = document.createElement('strong')
+      label.textContent = entry.rank + '位'
+      if (index < 3) {
+        place.className = 'place'
+        place.dataset.rank = entry.rank
+        place.style.animationDelay = (items[Math.min(2,items.length-1)].rank - entry.rank)*.4 + 's'
+        place.append(cover(book), label)
+        podium.append(place)
+      } else {
+        place.className = 'rank-row'
+        const name = document.createElement('div')
+        name.textContent = title(book)
+        place.append(label, cover(book), name)
+        others.append(place)
+      }
+      if (borrowed) {
+        const ribbon = document.createElement('span')
+        ribbon.innerHTML = 'あなたも<em><ruby>借<rt>か</rt></ruby>りたね！</em>'
+        place.prepend(ribbon)
+      }
+    }
+    moreBooks.hidden = !others.childElementCount
+  }
+
+  function longestStreak(weeks) {
+    let streak = 0, longest = 0, streakBook
+    for (const week of [...weeks.keys()].sort((a,b) => a-b)) {
+      streak = weeks.has(week-1) ? streak+1 : 1
+      if (streak > longest) {
+        longest = streak
+        streakBook = weeks.get(week)
+      }
+    }
+    return {longest, streakBook}
+  }
+
   function summary() {
     const months = Array.from({length:12}, () => [])
     const date = day => new Date(Date.UTC(year, 0, day))
+    const mondayOffset = (date(1).getUTCDay() + 6) % 7
+    const weeks = new Map()
+    let latestDay = 0, latestBook
     let loans = 0
     for (const book of shelf) {
       for (const day of [book.day, ...(book.repeatDays || [])]) {
         months[date(day).getUTCMonth()].push(book)
+        const week = Math.floor((day - 1 + mondayOffset) / 7)
+        weeks.set(week, book)
+        if (day > latestDay || (day === latestDay && book.id === featured[0].latestBookID)) {
+          latestDay = day
+          latestBook = book
+        }
         loans++
       }
     }
@@ -52,9 +114,14 @@
     }
     moment([shelf[0]], '<b>'+(first.getUTCMonth()+1)+'</b>月<b>'+first.getUTCDate()+'</b>日', shelf[0].title ? '最初の一冊は『'+title(shelf[0])+'』' : 'はじめて借りた絵本だよ。')
     moment([...new Set(busiest)].slice(0,3), '<b>'+(months.indexOf(busiest)+1)+'</b>月', 'いちばんたくさん絵本を借りた月だよ。')
-    const repeats = shelf.filter(book => count(book)>1)
-    if (repeats.length) moment([featured[0]], '<b>'+repeats.length+'</b>種類', 'もう一度借りた絵本だよ。')
-    else moment([shelf.at(-1)], '<b>'+shelf.length+'</b>種類', '今年出会った絵本だよ。')
+    const {longest, streakBook} = longestStreak(weeks)
+    if (longest >= 3) {
+      moment([streakBook], '<b>'+longest+'</b><ruby>週間連続<rt>しゅうかんれんぞく</rt></ruby>！', '毎週、絵本を借りていたね。')
+    } else {
+      const latest = date(latestDay)
+      moment([latestBook], '<b>'+(latest.getUTCMonth()+1)+'</b>月<b>'+latest.getUTCDate()+'</b>日', 'いちばん最近借りた絵本だよ。')
+    }
+    showRanking(shelf.find(book => book.ranking)?.ranking || [])
     find('.amount').textContent = loans
     find('.award').append(find('.plaque').cloneNode(true))
     for (let i=0; i<total; i+=25) {
@@ -247,8 +314,30 @@
     }
     sparkFrame = requestAnimationFrame(draw);
   }
+  find('.question-hint').onclick = () => navigate(1)
+
+  function navigate(direction) {
+    if (!question.hidden) {
+      question.hidden = true
+      paper.inert = false
+      if (direction > 0) show(2)
+      return
+    }
+    if (step === 1 && direction > 0 && received === total && !reduced.matches) {
+      skip()
+      const repeats = count(featured[0]) > 1
+      find('.question-repeat').hidden = !repeats
+      find('.question-first').hidden = repeats
+      paper.inert = true
+      question.hidden = false
+      return
+    }
+    show(step+direction)
+  }
+
   function show(target) {
-    if (root.hidden || target < 0 || target > 4) return
+    const last = podium.childElementCount ? 5 : 4
+    if (root.hidden || target < 0 || target > last) return
     if (target >= 2 && received !== total) return
     const old = step
     clearTimeout(timer)
@@ -260,8 +349,10 @@
     paper.style.visibility = step >= 3 ? 'hidden' : 'visible'
     paper.inert = step === 0 || step >= 3
     find('.memories').hidden = step !== 3
-    find('.last').hidden = step !== 4
-    find('footer').textContent = step===0 ? '←　左にスワイプ' : '● '.repeat(step+1)+'○ '.repeat(4-step)
+    find('.popular').hidden = step !== 4 || step === last
+    if (step === 4 && old === 3) ranking.scrollTop = 0
+    find('.last').hidden = step !== last
+    find('footer').textContent = step===0 ? '←　左にスワイプ' : '● '.repeat(step+1)+'○ '.repeat(last-step)
     if (step === 1) {
       find('.paper h2').innerHTML = heading
       if (old === 0) {
@@ -283,7 +374,7 @@
       favorite.classList.add('picked')
       celebrateFavorite()
     }
-    if (step === 4) fireworks()
+    if (step === last) fireworks()
   }
 
   const save = find('.save')
@@ -324,45 +415,47 @@
   let origin;
   reader.onpointerdown = event => {
     if (!event.isPrimary || event.target.closest('button')) return;
-    const inShelf = step === 1 && stage.contains(event.target);
+    const scroller = event.target.closest('.ranking, [data-step="1"] .stage');
     if (event.pointerType !== 'touch') reader.setPointerCapture(event.pointerId);
-    origin = {pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY,inShelf,top:stage.scrollTop};
+    origin = {pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY,scroller,top:scroller?.scrollTop};
   };
   reader.onpointermove = event => {
-    if (!origin?.inShelf || origin.pointerId !== event.pointerId || event.pointerType === 'touch') return;
+    if (!origin?.scroller || origin.pointerId !== event.pointerId || event.pointerType === 'touch') return;
     const dx = event.clientX-origin.clientX;
     const dy = event.clientY-origin.clientY;
-    if (!stage.classList.contains('dragging')) {
+    if (!origin.dragging) {
       if (Math.abs(dy)<6 || Math.abs(dy)<=Math.abs(dx)) return;
       pauseForBrowsing();
-      stage.classList.add('dragging');
+      origin.dragging = true;
+      origin.scroller.classList.add('dragging');
     }
-    stage.scrollTop = origin.top-dy;
+    origin.scroller.scrollTop = origin.top-dy;
   };
   function endGesture() {
+    origin?.scroller?.classList.remove('dragging');
     origin = null;
-    stage.classList.remove('dragging');
   }
   reader.onpointercancel = endGesture;
   reader.onpointerup = event => {
     if (!origin || origin.pointerId !== event.pointerId) return;
     const dx = event.clientX-origin.clientX;
     const dy = event.clientY-origin.clientY;
-    const dragged = stage.classList.contains('dragging');
+    const dragged = origin.dragging;
     endGesture();
     if (dragged) return;
     if (Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)*1.25) {
-      show(step+(dx<0?1:-1));
+      navigate(dx<0?1:-1);
     } else if (Math.hypot(dx,dy)<9) {
-      if (step === 1 && received === total && cursor < available) skip();
+      if (!question.hidden) navigate(1);
+      else if (step === 1 && received === total && cursor < available) skip();
       else if (step === 0) show(1);
-      else show(step+(event.clientX-reader.getBoundingClientRect().left < reader.clientWidth/2 ? -1 : 1));
+      else navigate(event.clientX-reader.getBoundingClientRect().left < reader.clientWidth/2 ? -1 : 1);
     }
   };
   document.addEventListener('keydown',event => {
     if (root.hidden) return;
-    if (event.key === 'ArrowRight') show(step+1);
-    if (event.key === 'ArrowLeft') show(step-1);
+    if (event.key === 'ArrowRight') navigate(1);
+    if (event.key === 'ArrowLeft') navigate(-1);
   });
 
 })()

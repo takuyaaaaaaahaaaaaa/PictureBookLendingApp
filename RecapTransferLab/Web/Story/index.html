@@ -35,6 +35,16 @@
       <h2><ruby>絵本<rt>えほん</rt></ruby>と<ruby>過<rt>す</rt></ruby>ごした<ruby>一年<rt>いちねん</rt></ruby></h2>
       <div class="moments"></div>
     </section>
+    <section class="popular" hidden>
+      <div class="year">✦　<span class="recap-year">2026</span>　✦</div>
+      <h2>みんなに<ruby>人気<rt>にんき</rt></ruby>の<ruby>絵本<rt>えほん</rt></ruby></h2>
+      <p><ruby>園<rt>えん</rt></ruby>で<ruby>借<rt>か</rt></ruby>りた<ruby>人<rt>ひと</rt></ruby>が<ruby>多<rt>おお</rt></ruby>い<ruby>順<rt>じゅん</rt></ruby>だよ。</p>
+      <div class="ranking" role="region" aria-label="人気の絵本。上下にスクロールできます" tabindex="0">
+        <div class="podium"></div>
+        <button type="button" class="more-books" hidden>↓　つづきを<ruby>見<rt>み</rt></ruby>る</button>
+        <div class="other-books"></div>
+      </div>
+    </section>
     <section class="last" hidden>
       <div class="plaque">
         <div class="emblem"><i></i><i></i></div>
@@ -52,6 +62,11 @@
       </div>
       <canvas aria-hidden="true"></canvas>
     </section>
+    <div class="favorite-question" role="status" hidden>
+      <p class="question-repeat"><ruby>一番<rt>いちばん</rt></ruby>たくさん<br><ruby>借<rt>か</rt></ruby>りた<ruby>絵本<rt>えほん</rt></ruby>は、なにかな？</p>
+      <p class="question-first"><ruby>今年<rt>ことし</rt></ruby>さいしょに<br><ruby>借<rt>か</rt></ruby>りた<ruby>絵本<rt>えほん</rt></ruby>は、なにかな？</p>
+      <button type="button" class="question-hint">タップしてみよう <span aria-hidden="true">✦</span></button>
+    </div>
     <footer aria-live="polite"></footer>
   </article>
   <div class="proof" hidden>

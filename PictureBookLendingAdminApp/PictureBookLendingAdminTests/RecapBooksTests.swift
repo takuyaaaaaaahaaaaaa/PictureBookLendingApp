@@ -90,6 +90,33 @@
                         URL(string: Ticket.clipPage + ".other#" + ticket.qr))))
         }
 
+        func testRankingDoesNotConsumePersonalShelfSlots() async throws {
+            let child = User(name: "本人", classGroupId: UUID())
+            let peers = ["A", "B"].map { User(name: $0, classGroupId: UUID()) }
+            let now = Date()
+            let personal = (1...100).map { _ in
+                Loan(bookId: UUID(), user: child, loanDate: now, dueDate: now)
+            }
+            let books = (1...20).map { Book(title: "人気の絵本\($0)") }
+            let shared = peers.flatMap { peer in
+                books.map { Loan(bookId: $0.id, user: peer, loanDate: now, dueDate: now) }
+            }
+            let catalog = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0) })
+            let recap = AnnualRecap(
+                childID: child.id, loans: personal + shared, at: now, catalog: Set(catalog.keys))
+            let items = try await RecapBooks.prepare(recap, catalog: catalog, name: nil)
+            XCTAssertEqual(items.count, 100)
+            XCTAssertTrue(BookBatch.make(items)[0].books.allSatisfy { $0.ranking == nil })
+            let ticket = Ticket()
+            let restored = try ticket.open(ticket.seal(items))
+            XCTAssertEqual(restored, items)
+            let ranking = try XCTUnwrap(restored.last?.ranking)
+            XCTAssertEqual(ranking.count, 20)
+            let heights = ranking.compactMap { $0.cover.flatMap { UIImage(data: $0)?.size.height } }
+            XCTAssertEqual(
+                heights, Array(repeating: 192, count: 3) + Array(repeating: 96, count: 17))
+        }
+
         func testEncryptedRecapWithoutISBN() async throws {
             let child = User(name: "送信テスト", classGroupId: UUID())
             let size = CGSize(width: 640, height: 480)
@@ -104,10 +131,18 @@
             let loans = [UUID(), book.id, book.id].map {
                 Loan(bookId: $0, user: child, loanDate: now, dueDate: now)
             }
-            let summary = AnnualRecap(childID: child.id, loans: loans, at: now)
+            let other = Book(title: "園で人気の絵本")
+            let peers = ["A", "B"].map { User(name: $0, classGroupId: UUID()) }
+            let shared = peers.flatMap { peer in
+                [book.id, other.id].map {
+                    Loan(bookId: $0, user: peer, loanDate: now, dueDate: now)
+                }
+            }
+            let summary = AnnualRecap(
+                childID: child.id, loans: loans + shared, at: now, catalog: [book.id, other.id])
             for includeName in [false, true] {
                 let items = try await RecapBooks.prepare(
-                    summary, catalog: [book.id: book],
+                    summary, catalog: [book.id: book, other.id: other],
                     name: includeName ? child.name : nil)
                 let ticket = Ticket()
                 let wire = try ticket.seal(items)
@@ -117,6 +152,13 @@
                 XCTAssertEqual(
                     restored.compactMap(\.recipientName), includeName ? [child.name] : [])
                 let lead = try XCTUnwrap(BookBatch.make(restored).first?.books.first)
+                XCTAssertEqual(lead.latestBookID, lead.id)
+                let ranking = try XCTUnwrap(lead.ranking)
+                XCTAssertEqual(ranking.map(\.rank), [1, 2])
+                XCTAssertEqual(ranking.first?.shelfID, lead.id)
+                XCTAssertNil(ranking.first?.cover)
+                XCTAssertEqual(ranking.last?.title, other.title)
+                XCTAssertNotNil(ranking.last?.cover)
                 XCTAssertEqual(lead.title, book.title)
                 XCTAssertEqual(lead.recapYear, summary.year)
                 XCTAssertEqual(lead.repeatDays?.count, 1)

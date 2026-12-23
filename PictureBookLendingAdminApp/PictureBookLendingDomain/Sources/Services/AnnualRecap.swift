@@ -7,6 +7,13 @@ public struct AnnualRecap: Sendable {
         public let days: [Int]
     }
 
+    public struct PopularBook: Sendable {
+        public let bookID: UUID
+        public let rank: Int
+    }
+
+    public let latestBookID: UUID?
+    public let popularBooks: [PopularBook]
     public let year: Int
     public let entries: [Entry]
 
@@ -46,13 +53,41 @@ public struct AnnualRecap: Sendable {
         return Set(books.compactMap { $0.value.count <= maxBooks ? $0.key : nil })
     }
 
-    public init(childID: UUID, loans: [Loan], at date: Date = .now) {
+    // 同人数なら同順位。20冊を超える場合も再発行で並びが変わらないようにする。
+    private static func ranking(
+        loans: [Loan], period: ClosedRange<Date>, catalog: Set<UUID>
+    ) -> [PopularBook] {
+        guard !catalog.isEmpty else { return [] }
+        var readers: [UUID: Set<UUID>] = [:]
+        for loan in loans where catalog.contains(loan.bookId) {
+            if let child = childID(for: loan, in: period) {
+                readers[loan.bookId, default: []].insert(child)
+            }
+        }
+        let top = readers.filter { $0.value.count >= 2 }.sorted {
+            if $0.value.count == $1.value.count { return $0.key.uuidString < $1.key.uuidString }
+            return $0.value.count > $1.value.count
+        }.prefix(20)
+        var rank = 0
+        var previousCount = 0
+        return top.enumerated().map { index, book in
+            if book.value.count != previousCount { rank = index + 1 }
+            previousCount = book.value.count
+            return PopularBook(bookID: book.key, rank: rank)
+        }
+    }
+
+    public init(
+        childID: UUID, loans: [Loan], at date: Date = .now, catalog: Set<UUID> = []
+    ) {
         let calendar = Self.calendar
         let period = calendar.dateInterval(of: .year, for: date)!.start...date
         year = calendar.component(.year, from: date)
         let history = loans.filter { Self.childID(for: $0, in: period) == childID }
             .sorted { $0.loanDate < $1.loanDate }
 
+        latestBookID = history.last?.bookId
+        popularBooks = Self.ranking(loans: loans, period: period, catalog: catalog)
         var order: [UUID] = []
         var days: [UUID: [Int]] = [:]
         for loan in history {
