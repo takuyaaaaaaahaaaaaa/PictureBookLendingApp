@@ -7,6 +7,7 @@ public struct AnnualRecap: Sendable {
         public let days: [Int]
     }
 
+    public let latestBookID: UUID?
     public let year: Int
     public let entries: [Entry]
 
@@ -53,6 +54,7 @@ public struct AnnualRecap: Sendable {
         let history = loans.filter { Self.childID(for: $0, in: period) == childID }
             .sorted { $0.loanDate < $1.loanDate }
 
+        latestBookID = history.last?.bookId
         var order: [UUID] = []
         var days: [UUID: [Int]] = [:]
         for loan in history {

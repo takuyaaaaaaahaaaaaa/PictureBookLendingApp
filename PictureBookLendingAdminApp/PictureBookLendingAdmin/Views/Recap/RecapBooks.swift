@@ -30,6 +30,9 @@
                 if index == featured.first {
                     item.recapYear = recap.year
                     item.recipientName = name
+                    item.latestBookID = recap.entries.firstIndex {
+                        $0.bookID == recap.latestBookID
+                    }.map { $0 + 1 }
                 }
                 output.append(item)
             }

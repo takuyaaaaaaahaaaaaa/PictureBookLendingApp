@@ -10,6 +10,7 @@ struct SampleBook: Codable, Equatable, Identifiable {
     // Only the lead cover carries these optional fields inside the encrypted payload.
     var recapYear: Int? = nil
     var recipientName: String? = nil
+    var latestBookID: Int? = nil
 }
 
 enum TransferError: Error {

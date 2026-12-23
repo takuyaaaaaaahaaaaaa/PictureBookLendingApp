@@ -30,13 +30,34 @@
     return node
   }
 
+  function longestStreak(weeks) {
+    let streak = 0, longest = 0, streakBook
+    for (const week of [...weeks.keys()].sort((a,b) => a-b)) {
+      streak = weeks.has(week-1) ? streak+1 : 1
+      if (streak > longest) {
+        longest = streak
+        streakBook = weeks.get(week)
+      }
+    }
+    return {longest, streakBook}
+  }
+
   function summary() {
     const months = Array.from({length:12}, () => [])
     const date = day => new Date(Date.UTC(year, 0, day))
+    const mondayOffset = (date(1).getUTCDay() + 6) % 7
+    const weeks = new Map()
+    let latestDay = 0, latestBook
     let loans = 0
     for (const book of shelf) {
       for (const day of [book.day, ...(book.repeatDays || [])]) {
         months[date(day).getUTCMonth()].push(book)
+        const week = Math.floor((day - 1 + mondayOffset) / 7)
+        weeks.set(week, book)
+        if (day > latestDay || (day === latestDay && book.id === featured[0].latestBookID)) {
+          latestDay = day
+          latestBook = book
+        }
         loans++
       }
     }
@@ -53,9 +74,13 @@
     }
     moment([shelf[0]], '<b>'+(first.getUTCMonth()+1)+'</b>月<b>'+first.getUTCDate()+'</b>日', shelf[0].title ? '最初の一冊は『'+title(shelf[0])+'』' : 'はじめて借りた絵本だよ。')
     moment([...new Set(busiest)].slice(0,3), '<b>'+(months.indexOf(busiest)+1)+'</b>月', 'いちばんたくさん絵本を借りた月だよ。')
-    const repeats = shelf.filter(book => count(book)>1)
-    if (repeats.length) moment([featured[0]], '<b>'+repeats.length+'</b>種類', 'もう一度借りた絵本だよ。')
-    else moment([shelf.at(-1)], '<b>'+shelf.length+'</b>種類', '今年出会った絵本だよ。')
+    const {longest, streakBook} = longestStreak(weeks)
+    if (longest >= 3) {
+      moment([streakBook], '<b>'+longest+'</b><ruby>週間連続<rt>しゅうかんれんぞく</rt></ruby>！', '毎週、絵本を借りていたね。')
+    } else {
+      const latest = date(latestDay)
+      moment([latestBook], '<b>'+(latest.getUTCMonth()+1)+'</b>月<b>'+latest.getUTCDate()+'</b>日', 'いちばん最近借りた絵本だよ。')
+    }
     find('.amount').textContent = loans
     find('.award').append(find('.plaque').cloneNode(true))
     for (let i=0; i<total; i+=25) {
