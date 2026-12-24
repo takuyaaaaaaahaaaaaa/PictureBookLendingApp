@@ -210,7 +210,7 @@ body { margin:0; background:#faf6ec }
 
 #book-gift .popular { position:absolute;inset:0 0 auto;display:flex;flex-direction:column;padding-inline:4% }
 #book-gift .popular p { margin-top:14px;font-size:clamp(12px,3.6cqw,16px) }
-#book-gift .ranking { position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin }
+#book-gift .ranking { touch-action:pan-y;position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin }
 #book-gift .podium { height:100%;display:flex;align-items:end;justify-content:center;gap:1%;padding-bottom:6%;container-type:size }
 #book-gift .place { width:32%;display:grid;justify-items:center;align-items:end;gap:8px;animation:award-book .46s ease-out both }
 #book-gift .place:nth-child(2):not(:last-child) { order:-1 }
@@ -241,3 +241,19 @@ body { margin:0; background:#faf6ec }
   #book-gift .ranking { grid-area:1/2/4/3 }
   #book-gift .podium { padding-bottom:8px }
 }
+
+#book-gift .web-turns .front { transition:none }
+/* Reserve the page height before dragging, including when the shelf is revealed. */
+#book-gift .web-turns:before { content:"";display:block;height:var(--height) }
+#book-gift .web-turns .paper { position:absolute;inset:0 0 auto }
+#book-gift .leaf-mask { position:absolute;inset:0;pointer-events:none }
+#book-gift .leaf-mask:not(.turning) section { pointer-events:auto }
+#book-gift .leaf-mask.turning { z-index:6;overflow:hidden;will-change:transform }
+#book-gift .turning section { visibility:visible!important;transition:none;will-change:transform }
+#book-gift .turning section *,#book-gift .turning section *:after { animation-play-state:paused!important }
+#book-gift .web-turns .next-dots { position:absolute;bottom:0;left:0;right:0;background:#fcf2dc;color:#705738;will-change:transform;pointer-events:none }
+#book-gift .turning .front + .next-dots { background:#163c36;color:#f8e2b0 }
+#book-gift .fold { position:absolute;inset:0;z-index:7;pointer-events:none;transform-origin:left calc(var(--height)/2);will-change:transform }
+#book-gift .fold:before { content:"";position:absolute;inset:0 auto 0 -28%;width:28%;
+  background:linear-gradient(90deg,#b39c78,#eee1c6 6%,#fbf1d9 32%,#fffaf0 60%,#f1e4c9 79%,#cdbb9d 95%,#887352);
+  border-radius:3% 7% 7% 3%;box-shadow:-5px 2px 11px #34220e42,6px 0 12px #39271155 }

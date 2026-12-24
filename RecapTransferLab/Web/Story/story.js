@@ -316,7 +316,101 @@
   }
   find('.question-hint').onclick = () => navigate(1)
 
+  // Only the adjacent section is exposed during a drag. Commit the real page
+  // change on release, so cancelled turns never start fireworks or reset scroll.
+  const webTurns = !window.webkit?.messageHandlers?.printRecap
+  if (webTurns) {
+    reader.classList.add('web-turns')
+    // Keep each page mounted so a cancelled turn preserves its scroll position.
+    for (const section of reader.querySelectorAll('section')) {
+      const mask = document.createElement('div')
+      mask.className = 'leaf-mask'
+      section.before(mask)
+      mask.append(section)
+    }
+  }
+  const lastPage = () => podium.childElementCount ? 5 : 4
+  const withinShelf = direction => step === 1 && direction > 0 || step === 2 && direction < 0
+  const pageDots = index => index === 0 ? '←　左にスワイプ' : '● '.repeat(index+1)+'○ '.repeat(lastPage()-index)
+  let turn
+
+  function beginTurn(direction) {
+    const target = step + direction
+    if (!webTurns || reduced.matches || !question.hidden || received !== total ||
+        target < 0 || target > lastPage() || withinShelf(direction)) return
+    const section = target === lastPage() ? find('.last') :
+      [find('.front'),paper,paper,find('.memories'),find('.popular')][target]
+    const fold = document.createElement('div')
+    fold.className = 'fold'
+    fold.ariaHidden = 'true'
+    const footer = document.createElement('footer')
+    footer.className = 'next-dots'
+    footer.ariaHidden = 'true'
+    footer.textContent = pageDots(target)
+    const mask = section.parentElement
+    turn = {target, direction, section, mask, fold, footer, progress:0, hidden:section.hidden, width:reader.clientWidth}
+    mask.append(footer)
+    reader.append(fold)
+    section.hidden = false
+    mask.classList.add('turning')
+    drawTurn(0)
+  }
+
+  // Counter-translate the content so only the edge moves across the page.
+  function turnFrame(p) {
+    const {direction} = turn
+    const shift = direction * (1-p) * 100
+    const edge = direction > 0 ? shift : 100+shift
+    const bend = direction * Math.sin(p*Math.PI)
+    return {
+      mask:'translateX('+shift+'%)',
+      content:'translateX('+(-shift)+'%)',
+      fold:'translateX('+edge+'%) skewX('+bend*2+'deg) scaleX('+bend+')'
+    }
+  }
+
+  function drawTurn(progress) {
+    const {mask, section, footer, fold} = turn
+    turn.progress = Math.max(0,Math.min(1,progress))
+    const frame = turnFrame(turn.progress)
+    mask.style.transform = frame.mask
+    section.style.transform = footer.style.transform = frame.content
+    fold.style.transform = frame.fold
+  }
+
+  async function finishTurn(commit) {
+    const {section, mask, fold, footer, target, hidden, progress} = turn
+    turn.finishing = true
+    const distance = (commit ? 1 : 0) - progress
+    // Let the compositor settle the turn independently of JS and book animations.
+    const timing = {duration:140 + 320*Math.abs(distance), easing:'ease-in-out'}
+    const frames = [0,.25,.5,.75,1].map(t => turnFrame(progress + distance*t))
+    const content = {transform:frames.map(f => f.content)}
+    const animations = [
+      section.animate(content,timing),
+      footer.animate(content,timing),
+      fold.animate({transform:frames.map(f => f.fold)},timing),
+      mask.animate({transform:frames.map(f => f.mask)},timing)
+    ]
+    try {
+      await Promise.all(animations.map(animation => animation.finished))
+    } catch (error) {
+      if (error.name !== 'AbortError') throw error
+      animations.forEach(animation => animation.cancel())
+      return
+    } finally {
+      mask.style.transform = section.style.transform = ''
+      mask.classList.remove('turning')
+      section.hidden = hidden
+      footer.remove()
+      fold.remove()
+      turn = null
+    }
+    if (commit) show(target)
+  }
+
   function navigate(direction) {
+    if (turn) return
     if (!question.hidden) {
       question.hidden = true
       paper.inert = false
@@ -332,19 +426,23 @@
       question.hidden = false
       return
     }
-    show(step+direction)
+    beginTurn(direction)
+    if (turn) finishTurn(true)
+    else show(step+direction)
   }
 
   function show(target) {
-    const last = podium.childElementCount ? 5 : 4
+    const last = lastPage()
     if (root.hidden || target < 0 || target > last) return
     if (target >= 2 && received !== total) return
     const old = step
     clearTimeout(timer)
     cancelAnimationFrame(sparkFrame)
     crackers.replaceChildren()
-    stage.classList.remove('focused')
-    favorite?.classList.remove('picked')
+    if (target < 3) {
+      stage.classList.remove('focused')
+      favorite?.classList.remove('picked')
+    }
     reader.dataset.step = step = target
     paper.style.visibility = step >= 3 ? 'hidden' : 'visible'
     paper.inert = step === 0 || step >= 3
@@ -352,7 +450,7 @@
     find('.popular').hidden = step !== 4 || step === last
     if (step === 4 && old === 3) ranking.scrollTop = 0
     find('.last').hidden = step !== last
-    find('footer').textContent = step===0 ? '←　左にスワイプ' : '● '.repeat(step+1)+'○ '.repeat(last-step)
+    find('footer').textContent = pageDots(step)
     if (step === 1) {
       find('.paper h2').innerHTML = heading
       if (old === 0) {
@@ -414,15 +512,23 @@
   }).observe(stage)
   let origin;
   reader.onpointerdown = event => {
-    if (!event.isPrimary || event.target.closest('button')) return;
+    if (turn || !event.isPrimary || event.target.closest('button')) return;
     const scroller = event.target.closest('.ranking, [data-step="1"] .stage');
     if (event.pointerType !== 'touch') reader.setPointerCapture(event.pointerId);
     origin = {pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY,scroller,top:scroller?.scrollTop};
   };
   reader.onpointermove = event => {
-    if (!origin?.scroller || origin.pointerId !== event.pointerId || event.pointerType === 'touch') return;
+    if (origin?.pointerId !== event.pointerId) return;
     const dx = event.clientX-origin.clientX;
     const dy = event.clientY-origin.clientY;
+    if (!origin.dragging && !turn && Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)*1.25) {
+      beginTurn(dx<0?1:-1)
+    }
+    if (turn) {
+      drawTurn(-turn.direction*dx/turn.width)
+      return
+    }
+    if (!origin.scroller || event.pointerType === 'touch') return
     if (!origin.dragging) {
       if (Math.abs(dy)<6 || Math.abs(dy)<=Math.abs(dx)) return;
       pauseForBrowsing();
@@ -435,20 +541,28 @@
     origin?.scroller?.classList.remove('dragging');
     origin = null;
   }
-  reader.onpointercancel = endGesture;
+  reader.onpointercancel = () => {
+    if (turn && !turn.finishing) finishTurn(false)
+    endGesture()
+  }
   reader.onpointerup = event => {
     if (!origin || origin.pointerId !== event.pointerId) return;
     const dx = event.clientX-origin.clientX;
     const dy = event.clientY-origin.clientY;
     const dragged = origin.dragging;
     endGesture();
+    if (turn) {
+      if (turn.finishing) return
+      finishTurn(-turn.direction*dx > Math.min(80,turn.width*.21))
+      return
+    }
     if (dragged) return;
     if (Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)*1.25) {
       navigate(dx<0?1:-1);
     } else if (Math.hypot(dx,dy)<9) {
       if (!question.hidden) navigate(1);
       else if (step === 1 && received === total && cursor < available) skip();
-      else if (step === 0) show(1);
+      else if (step === 0) navigate(1);
       else navigate(event.clientX-reader.getBoundingClientRect().left < reader.clientWidth/2 ? -1 : 1);
     }
   };
