@@ -144,9 +144,14 @@
     coverShown()
   }
 
-  window.addBatch = part => {
+  window.addBatch = (part, isAppClip = false) => {
     let preview
     if (!total) {
+      if (isAppClip) {
+        find('.save-note').innerHTML =
+          '10<ruby>日間<rt>にちかん</rt></ruby>このApp Clipを<ruby>使<rt>つか</rt></ruby>わないと、<ruby>記録<rt>きろく</rt></ruby>が<ruby>消<rt>き</rt></ruby>えます。' +
+          '<br><ruby>残<rt>のこ</rt></ruby>したいときはPDFで<ruby>保存<rt>ほぞん</rt></ruby>してね。'
+      }
       total = part.total
       featured.push(...part.books)
       const lead = featured[0]

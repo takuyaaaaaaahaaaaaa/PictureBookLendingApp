@@ -35,6 +35,11 @@ struct StoryView: UIViewRepresentable {
         var batches: [BookBatch] = []
         var started: ContinuousClock.Instant?
         var onCover: (() -> Void)?
+        #if RECAP_CLIP
+            private let isAppClip = true
+        #else
+            private let isAppClip = false
+        #endif
         private var sent = 0
         private var ready = false
 
@@ -55,8 +60,8 @@ struct StoryView: UIViewRepresentable {
                 guard let data = try? JSONEncoder().encode(batches[sent]) else { return }
                 let notify = sent == 0 ? onCover : nil
                 let preview = sent == 0 ? started : nil
-                view.callAsyncJavaScript("return window.addBatch(JSON.parse(batch))",
-                    arguments: ["batch": String(decoding: data, as: UTF8.self)], in: nil, in: .page,
+                view.callAsyncJavaScript("return window.addBatch(JSON.parse(batch), isAppClip)",
+                    arguments: ["batch": String(decoding: data, as: UTF8.self), "isAppClip": isAppClip], in: nil, in: .page,
                     completionHandler: { result in
                         if case .success = result { notify?() }
                         #if DEBUG
