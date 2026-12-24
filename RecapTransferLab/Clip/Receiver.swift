@@ -147,12 +147,11 @@ struct RecapReceiver: View {
                     }
                     Group {
                         if isLive {
-                            StoryView(batches: radio.batches, started: radio.started) {
-                                [sessionID] in
+                            story(batches: radio.batches, started: radio.started) { [sessionID] in
                                 openedSession = sessionID
                             }.id(sessionID)
                         } else if let record = archive.selected {
-                            StoryView(batches: record.replay).id(record.id)
+                            story(batches: record.replay).id(record.id)
                         }
                     }
                     .frame(height: height)
@@ -163,6 +162,16 @@ struct RecapReceiver: View {
                 .frame(minHeight: size.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    @ViewBuilder private func story(
+        batches: [BookBatch], started: ContinuousClock.Instant? = nil, onCover: (() -> Void)? = nil
+    ) -> some View {
+        if reduceMotion {
+            StoryView(batches: batches, started: started, onCover: onCover)
+        } else {
+            CurlStory(batches: batches, started: started, onCover: onCover)
         }
     }
 
@@ -274,6 +283,12 @@ private enum Ink {
 }
 
 private struct LibraryView: View {
+    #if RECAP_CLIP
+        private let retentionNote = "このApp Clipを最後に使ってから10日後に、\n記録は自動で削除されます。\n残したいときは最後のページでPDF保存を。"
+    #else
+        private let retentionNote = "記録は消えることがあります。\n残したいときは最後のページでPDF保存を。"
+    #endif
+
     let archive: Archive
     let status: String
     let scan: () -> Void
@@ -321,7 +336,7 @@ private struct LibraryView: View {
                         .font(.headline).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent).controlSize(.large)
-                    Text("記録は消えることがあります。\n残したいときは最後のページでPDF保存を。")
+                    Text(retentionNote)
                         .font(.footnote).foregroundStyle(Ink.green.opacity(0.8))
                 }
                 .multilineTextAlignment(.center)
