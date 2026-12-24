@@ -13,6 +13,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const shelf = []
   const featured = []
+  const curl = window.webkit?.messageHandlers?.curl
   const heading = find('.paper h2').innerHTML
   const count = book => 1 + (book.repeatDays?.length || 0)
   const title = book => book.title || 'えほん ' + book.id
@@ -194,7 +195,10 @@
       }
       available++
     }
-    if (available === total) summary()
+    if (available === total) {
+      summary()
+      if (curl) prepareLeaf(window.curlPage)
+    }
     if (step === 1) play()
     if (preview) {
       return preview.then(() => Promise.all([...find('.fan').querySelectorAll('img')].map(img => img.decode())))
@@ -321,6 +325,34 @@
   }
   find('.question-hint').onclick = () => navigate(1)
 
+  // A preloaded leaf must not reveal the winners or start the fireworks mid-turn.
+  function prepareLeaf(page) {
+    const freeze = document.createElement('style')
+    freeze.textContent = '#book-gift * { transition:none!important; animation-play-state:paused!important }'
+    document.head.append(freeze)
+    if (page === 1) reader.dataset.step = 1
+    else if (page !== 0) show(page)
+    cancelAnimationFrame(sparkFrame)
+    window.enterPage = from => {
+      freeze.remove()
+      if (page === 1) {
+        if (from === 0) {
+          step = 0
+          show(1)
+        } else show(2)
+      } else if (!find('.last').hidden) fireworks()
+    }
+    window.leavePage = () => {
+      cancelAnimationFrame(sparkFrame)
+      clearTimeout(timer)
+      if (page === 1 && step === 1) {
+        for (const node of books.children) node.classList.add('pending')
+        caption.textContent = ''
+      }
+    }
+    curl.postMessage('ready')
+  }
+
   // Only the adjacent section is exposed during a drag. Commit the real page
   // change on release, so cancelled turns never start fireworks or reset scroll.
   const webTurns = !window.webkit?.messageHandlers?.printRecap
@@ -429,6 +461,10 @@
       find('.question-first').hidden = repeats
       paper.inert = true
       question.hidden = false
+      return
+    }
+    if (curl && !withinShelf(direction)) {
+      curl.postMessage(direction)
       return
     }
     beginTurn(direction)

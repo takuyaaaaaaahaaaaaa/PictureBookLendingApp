@@ -147,12 +147,11 @@ struct RecapReceiver: View {
                     }
                     Group {
                         if isLive {
-                            StoryView(batches: radio.batches, started: radio.started) {
-                                [sessionID] in
+                            story(batches: radio.batches, started: radio.started) { [sessionID] in
                                 openedSession = sessionID
                             }.id(sessionID)
                         } else if let record = archive.selected {
-                            StoryView(batches: record.replay).id(record.id)
+                            story(batches: record.replay).id(record.id)
                         }
                     }
                     .frame(height: height)
@@ -163,6 +162,16 @@ struct RecapReceiver: View {
                 .frame(minHeight: size.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    @ViewBuilder private func story(
+        batches: [BookBatch], started: ContinuousClock.Instant? = nil, onCover: (() -> Void)? = nil
+    ) -> some View {
+        if reduceMotion {
+            StoryView(batches: batches, started: started, onCover: onCover)
+        } else {
+            CurlStory(batches: batches, started: started, onCover: onCover)
         }
     }
 
